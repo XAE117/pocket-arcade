@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#142238">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Uncle Benny’s Arcade">
-<meta name="private-arcade-build" content="61cf18666e07d3a41bf4">
-<meta name="private-arcade-build-time" content="1797039089149">
+<meta name="private-arcade-build" content="3e8ce561a4917c00e59b">
+<meta name="private-arcade-build-time" content="1797067395969">
 <link rel="canonical" href="./">
 <link rel="manifest" href="./app.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -300,6 +300,10 @@ body.arcade-exterior-active{margin:0;padding:0;background:#101824}
   --screen: polygon(64.85% 45.21%, 65.47% 44.57%, 71.62% 44.48%, 72.1% 45.12%, 72.38% 50.46%, 71.89% 51.01%, 64.5% 51.1%, 64.3% 50.55%);
   --phosphor: #97deff;
 }
+.arcade-cabinet[data-screen="sirocco"] {
+  --screen: polygon(82.55% 42.91%, 91.39% 42.55%, 91.95% 51.06%, 83.11% 51.6%);
+  --phosphor: #ffd48b;
+}
 .arcade-cabinet::before {
   content: "";
   position: absolute;
@@ -347,6 +351,35 @@ body.arcade-exterior-active{margin:0;padding:0;background:#101824}
   transform-origin: 0 0;
 }
 .cabinet-wall img { display: block; width: 100%; height: auto; }
+.cabinet-wall, .arcade-room { container-type: inline-size; }
+.sirocco-face, .sirocco-marquee {
+  position: absolute;
+  pointer-events: none;
+  overflow: hidden;
+}
+.sirocco-face {
+  left: 82.55%; top: 42.55%; width: 9.4%; height: 9.05%;
+  background: #20190f;
+  clip-path: polygon(0 4%, 94% 0, 100% 94%, 6% 100%);
+}
+.sirocco-face img { width: 100%; height: 100%; object-fit: cover; }
+.sirocco-face::after {
+  content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent 0 2px, #381b081f 2px 3px);
+  box-shadow: inset 0 0 .6cqw .2cqw #160e13;
+}
+.sirocco-marquee {
+  left: 82.55%; top: 34.47%; width: 11.5%; height: 4.2%;
+  display: grid; place-items: center;
+  transform: skewX(3deg) rotate(-1deg);
+  background: linear-gradient(168deg, #251829 36%, #743c25 82%, #281425 83%);
+  border-block: 1px solid #a56f44;
+  color: #ffdb94; text-shadow: 1px 1px #4a1513, 0 0 .3em #e17735;
+  font: italic 900 1.27cqw/1 system-ui, sans-serif; letter-spacing: -.035em;
+}
+#sirocco-screen { position: fixed; inset: 0; z-index: 3100; background: #211a12; }
+#sirocco-screen[hidden] { display: none; }
+#sirocco-screen iframe { display: block; width: 100%; height: 100%; border: 0; }
 .cabinet-choice {
   position: absolute;
   top: var(--cabinet-top);
@@ -379,6 +412,10 @@ body.arcade-exterior-active{margin:0;padding:0;background:#101824}
 .cabinet-choice[data-cabinet="airmail"] {
   --cabinet-left: 61%; --cabinet-width: 15.5%; --cabinet-top: 33.5%;
   --cabinet-shape: polygon(11% 0, 91% 0, 96% 49%, 100% 55%, 100% 100%, 5% 100%, 0 89%, 0 14%);
+}
+.cabinet-choice[data-cabinet="sirocco"] {
+  --cabinet-left: 78.25%; --cabinet-width: 18%; --cabinet-top: 33%;
+  --cabinet-shape: polygon(18% 0, 92% 0, 92% 40%, 100% 48%, 100% 100%, 0 100%, 0 15%);
 }
 .cabinet-choice span {
   position: absolute;
@@ -924,7 +961,7 @@ body.cabinet-menu-active { background-color: #111215; }
 }
 
 </style>
-<script defer src="./launcher-61cf18666e07d3a41bf4.js"></script>
+<script defer src="./launcher-3e8ce561a4917c00e59b.js"></script>
 </head>
 <body class="arcade-exterior-active">
 <div id="arcade-studio-card" aria-hidden="true">
@@ -951,6 +988,35 @@ body.cabinet-menu-active { background-color: #111215; }
   transform-origin: 0 0;
 }
 .cabinet-wall img { display: block; width: 100%; height: auto; }
+.cabinet-wall, .arcade-room { container-type: inline-size; }
+.sirocco-face, .sirocco-marquee {
+  position: absolute;
+  pointer-events: none;
+  overflow: hidden;
+}
+.sirocco-face {
+  left: 82.55%; top: 42.55%; width: 9.4%; height: 9.05%;
+  background: #20190f;
+  clip-path: polygon(0 4%, 94% 0, 100% 94%, 6% 100%);
+}
+.sirocco-face img { width: 100%; height: 100%; object-fit: cover; }
+.sirocco-face::after {
+  content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent 0 2px, #381b081f 2px 3px);
+  box-shadow: inset 0 0 .6cqw .2cqw #160e13;
+}
+.sirocco-marquee {
+  left: 82.55%; top: 34.47%; width: 11.5%; height: 4.2%;
+  display: grid; place-items: center;
+  transform: skewX(3deg) rotate(-1deg);
+  background: linear-gradient(168deg, #251829 36%, #743c25 82%, #281425 83%);
+  border-block: 1px solid #a56f44;
+  color: #ffdb94; text-shadow: 1px 1px #4a1513, 0 0 .3em #e17735;
+  font: italic 900 1.27cqw/1 system-ui, sans-serif; letter-spacing: -.035em;
+}
+#sirocco-screen { position: fixed; inset: 0; z-index: 3100; background: #211a12; }
+#sirocco-screen[hidden] { display: none; }
+#sirocco-screen iframe { display: block; width: 100%; height: 100%; border: 0; }
 .cabinet-choice {
   position: absolute;
   top: var(--cabinet-top);
@@ -983,6 +1049,10 @@ body.cabinet-menu-active { background-color: #111215; }
 .cabinet-choice[data-cabinet="airmail"] {
   --cabinet-left: 61%; --cabinet-width: 15.5%; --cabinet-top: 33.5%;
   --cabinet-shape: polygon(11% 0, 91% 0, 96% 49%, 100% 55%, 100% 100%, 5% 100%, 0 89%, 0 14%);
+}
+.cabinet-choice[data-cabinet="sirocco"] {
+  --cabinet-left: 78.25%; --cabinet-width: 18%; --cabinet-top: 33%;
+  --cabinet-shape: polygon(18% 0, 92% 0, 92% 40%, 100% 48%, 100% 100%, 0 100%, 0 15%);
 }
 .cabinet-choice span {
   position: absolute;
@@ -1530,10 +1600,13 @@ body.cabinet-menu-active { background-color: #111215; }
   <section id="cabinet-room" aria-label="Uncle Benny’s Arcade game selection" tabindex="-1">
     <div class="cabinet-wall">
       <img src="./storefront-1fe2adf9d8e00ba2243072796e51065699ac14374770ae02f8d214b925e572e3.webp" width="1448" height="1086" alt="">
+      <div class="sirocco-face" aria-hidden="true"><img src="./storefront-a745db2d459cd4308b75862292c15c5a158d49d797573a1ed7da2dde6dd24e3a.webp" alt=""></div>
+      <b class="sirocco-marquee" aria-hidden="true">SIROCCO RUN</b>
       <button type="button" class="cabinet-choice" data-cabinet="kart"><span>Kart Racing</span></button>
       <button type="button" class="cabinet-choice" data-cabinet="moto"><span>Moto Rally</span></button>
       <button type="button" class="cabinet-choice" data-cabinet="fight"><span>Super Splash</span></button>
       <button type="button" class="cabinet-choice" data-cabinet="airmail"><span>Parachute</span></button>
+      <button type="button" class="cabinet-choice" data-cabinet="sirocco"><span>Sirocco Run</span></button>
     </div>
     <nav class="cabinet-utilities" aria-label="Arcade options">
       <button type="button" data-room-utility="options">Settings</button>
@@ -1541,6 +1614,7 @@ body.cabinet-menu-active { background-color: #111215; }
     </nav>
     <p class="cabinet-status" role="status" hidden></p>
   </section>
+  <section id="sirocco-screen" aria-label="Sirocco Run" hidden></section>
   <button type="button" class="cabinet-room-return" hidden>← Arcade</button>
   <section id="splash-crt" aria-label="Super Splash cabinet" tabindex="-1" hidden>
     <div class="splash-crt-glass">
@@ -1594,10 +1668,13 @@ body.cabinet-menu-active { background-color: #111215; }
 <div id="arcade-entry-shot" aria-hidden="true" hidden>
   <div class="arcade-room">
     <img src="./storefront-1fe2adf9d8e00ba2243072796e51065699ac14374770ae02f8d214b925e572e3.webp" alt="" width="1448" height="1086" fetchpriority="low">
+    <div class="sirocco-face" aria-hidden="true"><img src="./storefront-a745db2d459cd4308b75862292c15c5a158d49d797573a1ed7da2dde6dd24e3a.webp" alt=""></div>
+    <b class="sirocco-marquee" aria-hidden="true">SIROCCO RUN</b>
     <div class="arcade-cabinet" data-screen="kart"><i></i></div>
     <div class="arcade-cabinet" data-screen="moto"><i></i></div>
     <div class="arcade-cabinet" data-screen="splash"><i></i></div>
     <div class="arcade-cabinet" data-screen="airmail"><i></i></div>
+    <div class="arcade-cabinet" data-screen="sirocco"><i></i></div>
   </div>
 </div>
 
