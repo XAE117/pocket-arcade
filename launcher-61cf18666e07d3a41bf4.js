@@ -1,0 +1,1434 @@
+'use strict';
+
+function createArcadeAudio({musicEnabled, effectsEnabled}) {
+  const scores = {
+    exterior: {
+      seconds: 1.35,
+      bass: [43, 43, 48, 48, 40, 40, 45, 45],
+      melody: [74, null, 76, 79, 71, null, 76, 74]
+    },
+    room: {
+      seconds: .29,
+      bass: [45, null, 52, null, 45, 57, null, 52, 43, null, 50, null, 48, null, 52, 55],
+      melody: [null, 69, 72, null, 76, 74, null, 72, 67, null, 71, 74, 72, 69, 67, null]
+    },
+    select: {
+      seconds: .225,
+      bass: [41, null, 48, 53, 41, null, 48, null, 46, null, 53, 58, 48, null, 55, 48,
+        38, null, 45, 50, 38, null, 45, 48, 43, null, 50, 55, 48, null, 55, 60],
+      melody: [69, 72, null, 77, 76, 72, 74, null, 70, 74, null, 77, 79, 76, 72, null,
+        69, 65, 69, 72, 74, null, 72, 69, 67, 70, 74, null, 76, 79, 77, null]
+    }
+  };
+  // Each oscillator is [initial Hz, final Hz, delay seconds, duration seconds, gain, waveform].
+  const cues = {
+    walker: [[392,392,0,.33,.075,'triangle'], [523,523,.09,.32,.065,'triangle'],
+      [659,659,.2,.46,.055,'sine']],
+    neon: [[119,143,0,.16,.07,'sawtooth'], [288,432,.035,.10,.055,'triangle'],
+      [432,432,.125,.20,.04,'sine']],
+    door: [[143,72,0,.21,.15,'triangle'], [79,59,.08,.26,.10,'sine']],
+    power: [[123,220,0,.16,.085,'triangle'], [510,850,.045,.16,.05,'sine']],
+    zoom: [[105,610,0,.33,.065,'triangle'], [215,1050,.07,.28,.04,'sine']],
+    title: [[349,349,0,.18,.10,'triangle'], [440,440,.09,.18,.09,'triangle'],
+      [523,523,.18,.19,.085,'triangle'], [698,698,.27,.41,.07,'sine']],
+    select: [[440,530,0,.075,.07,'triangle'], [660,660,.055,.13,.07,'triangle']]
+  };
+  const hz = note => 440 * 2 ** ((note - 69) / 12);
+  let context, timer, wanted = 'silent', playing = 'silent', step = 0, nextBeat = 0;
+  let musicBus, cueBus, resuming;
+
+  function bus(gain) {
+    const output = context.createGain();
+    output.gain.value = gain;
+    output.connect(context.destination);
+    return {output, notes: new Set()};
+  }
+
+  function connect(audioContext) {
+    context = audioContext;
+    musicBus = bus(.34);
+    cueBus = bus(.40);
+  }
+
+  function tone(channel, from, to, at, duration, volume, waveform, attack = .006) {
+    const oscillator = context.createOscillator();
+    const envelope = context.createGain();
+    oscillator.type = waveform;
+    oscillator.frequency.setValueAtTime(from, at);
+    oscillator.frequency.exponentialRampToValueAtTime(to, at + duration);
+    envelope.gain.setValueAtTime(0, at);
+    envelope.gain.linearRampToValueAtTime(volume, at + attack);
+    envelope.gain.exponentialRampToValueAtTime(.0001, at + duration);
+    oscillator.connect(envelope);
+    envelope.connect(channel.output);
+    const note = {oscillator, envelope};
+    channel.notes.add(note);
+    oscillator.onended = () => {
+      channel.notes.delete(note);
+      oscillator.disconnect();
+      envelope.disconnect();
+    };
+    oscillator.start(at);
+    oscillator.stop(at + duration + .01);
+  }
+
+  function stopNotes(channel) {
+    for (const {oscillator, envelope} of channel.notes) {
+      oscillator.onended = null;
+      oscillator.stop();
+      oscillator.disconnect();
+      envelope.disconnect();
+    }
+    channel.notes.clear();
+  }
+
+  function musicStep(name, index, at) {
+    const {bass, melody, seconds} = scores[name];
+    const position = index % bass.length;
+    const root = bass[position];
+    const lead = melody[position];
+    const dusk = name === 'exterior';
+    if (root !== null) {
+      const note = hz(root);
+      tone(musicBus, note, note, at, seconds * (dusk ? 1.48 : .8), dusk ? .095 : .135,
+        'triangle', dusk ? .19 : .012);
+      if (dusk && position % 2 === 0) {
+        tone(musicBus, hz(root + 19), hz(root + 19), at, seconds * 1.9, .05, 'sine', .42);
+      }
+    }
+    if (lead !== null) {
+      tone(musicBus, hz(lead), hz(lead), at + (dusk ? .14 : .013), seconds * (dusk ? .95 : .72),
+        dusk ? .045 : .09, 'triangle', dusk ? .15 : .006);
+    }
+    if (!dusk) {
+      if (position % 4 === 0) tone(musicBus, 122, 49, at, .095, .12, 'sine');
+      if (position % 4 === 2) tone(musicBus, 1080, 475, at, .038, .025, 'square');
+      if (position % 4 === 3) {
+        const chord = hz(bass[position - 1] ?? bass[position - 3]) * 3;
+        tone(musicBus, chord, chord, at, .077, .035, 'triangle');
+      }
+    }
+  }
+
+  function cueAt(name, at) {
+    for (const [from, to, offset, duration, volume, waveform] of cues[name]) {
+      tone(cueBus, from, to, at + offset, duration, volume, waveform);
+    }
+  }
+
+  function ready() {
+    return context?.state === 'running' && !document.hidden;
+  }
+
+  function tick() {
+    // After a scheduling pause, skip the missed time so notes cannot bunch on resume.
+    if (!ready() || !musicEnabled()) {
+      sync();
+      return;
+    }
+    const now = context.currentTime;
+    if (nextBeat < now) nextBeat = now + .02;
+    while (nextBeat < now + .18) {
+      musicStep(playing, step++, nextBeat);
+      nextBeat += scores[playing].seconds;
+    }
+  }
+
+  function stop() {
+    clearInterval(timer);
+    timer = undefined;
+    playing = 'silent';
+    stopNotes(musicBus);
+    stopNotes(cueBus);
+  }
+
+  function sync() {
+    // The arcade replaces the storefront document on entry. Reattach this listener after the swap.
+    document.addEventListener('visibilitychange', sync);
+    if (!context) return;
+    if (!ready() || !effectsEnabled()) stopNotes(cueBus);
+    const next = ready() && musicEnabled() ? wanted : 'silent';
+    if (next === playing) return;
+    clearInterval(timer);
+    timer = undefined;
+    stopNotes(musicBus);
+    playing = next;
+    if (playing === 'silent') return;
+    step = 0;
+    nextBeat = context.currentTime + .05;
+    tick();
+    timer = setInterval(tick, 75);
+  }
+
+  function unlock() {
+    if (!musicEnabled() && !effectsEnabled()) return;
+    try {
+      if (!context || context.state === 'closed') {
+        const Audio = window.AudioContext || window.webkitAudioContext;
+        if (!Audio) return;
+        if (context) stop();
+        connect(new Audio());
+        context.onstatechange = sync;
+      }
+      if (context.state === 'running') sync();
+      else if (!resuming) {
+        resuming = context.resume().then(sync).catch(() => {}).finally(() => { resuming = undefined; });
+      }
+    } catch {
+      // Audio is an enhancement when the browser provides Web Audio.
+    }
+  }
+
+  function scene(name) {
+    wanted = Object.hasOwn(scores, name) ? name : 'silent';
+    sync();
+  }
+
+  function cue(name) {
+    if (!effectsEnabled() || !Object.hasOwn(cues, name)) return;
+    if (ready()) cueAt(name, context.currentTime + .01);
+    else if (resuming) {
+      const requested = performance.now();
+      resuming.then(() => {
+        if (performance.now() - requested < 400 && ready() && effectsEnabled()) {
+          cueAt(name, context.currentTime + .01);
+        }
+      });
+    }
+  }
+
+  return { unlock, scene, cue, sync };
+}
+
+'use strict';
+(() => {
+  const release = {"id":"61cf18666e07d3a41bf4","builtAt":1797039089149,"shell":"shell-61cf18666e07d3a41bf4.html","payload":"cartridge-13f4c7a64232688f5a10700a8bb524322a6c1782dfb5d199f7c170ddd75057b2.bin","bytes":33221888,"digest":"13f4c7a64232688f5a10700a8bb524322a6c1782dfb5d199f7c170ddd75057b2","codec":"gzip","parts":[{"payload":"cartridge-629abda3e53c0ef3ad8efaa920a328b0a427218ac692fb026ed3aa37fd10b74a.bin","digest":"629abda3e53c0ef3ad8efaa920a328b0a427218ac692fb026ed3aa37fd10b74a","bytes":43326505},{"payload":"cartridge-d956d42528e09135e2d0172e98a89d02f7e867fa14f6247359dd803e5036cfa3.bin","digest":"d956d42528e09135e2d0172e98a89d02f7e867fa14f6247359dd803e5036cfa3","bytes":683174}],"passwordAccess":{"v":1,"iterations":600000,"salt":"_8642n2zkkG0rabdI2rFrg","box":"yryRAs3zzESOXocOEhSuEMfvF1SPqBL8AhoPNmU4vhjTeNNuLVsV83QMX9kVLkpvfCIK0yXs1O_BqNAQ"}};
+  const base = new URL('./', location.href);
+  const scopePrefix = 'private-arcade:' + base.pathname + ':';
+  const cacheName = scopePrefix + 'release-' + release.id;
+  const storageKey = scopePrefix + 'invitation';
+  const shell = document.querySelector('main[data-phase]');
+  const status = document.querySelector('#status');
+  const hint = document.querySelector('#hint');
+  const phaseLabel = document.querySelector('#phase-label');
+  const transfer = document.querySelector('#transfer');
+  const progress = document.querySelector('#progress');
+  const transferDetail = document.querySelector('#transfer-detail');
+  const form = document.querySelector('#unlock');
+  const input = document.querySelector('#invite');
+  const retry = document.querySelector('#retry');
+  const checkUpdateButton=document.querySelector('#check-update');
+  let cache, decryptionKey, shellSetup, keySaved=false, activeLoad=null;
+  let updateDialog, checkingUpdate, doorTarget;
+  const storefront = document.querySelector('#storefront');
+  const door = document.querySelector('#arcade-door');
+  const doorStatus = document.querySelector('#arcade-door-status');
+  const doorProgress = document.querySelector('#arcade-door-progress');
+  const updateDoor = document.querySelector('#arcade-door-update');
+  const entryShot = document.querySelector('#arcade-entry-shot');
+  const studioCard = document.querySelector('#arcade-studio-card');
+  const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const audio = createArcadeAudio({
+    musicEnabled: () => readSetting('pilgrim-cup-v1-sound') !== 'false' && readSetting('pilgrim-cup-v1-music') !== 'false',
+    effectsEnabled: () => readSetting('pilgrim-cup-v1-sound') !== 'false' && readSetting('pilgrim-cup-v1-effects') !== 'false'
+  });
+  function bindArcadeAudio() {
+    const activate = event => { if (event.isTrusted) audio.unlock(); };
+    window.addEventListener('click', activate, true);
+    window.addEventListener('keydown', activate, true);
+    window.addEventListener('arcade-audio-settings', audio.sync);
+  }
+  bindArcadeAudio();
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const updateTransitionKey = scopePrefix + 'opening-verified-update';
+  const resumingDoorUpdate = (() => {
+    const url = new URL(location.href);
+    const entry = url.searchParams.get('enter-updated');
+    if (entry !== null) {
+      url.searchParams.delete('enter-updated');
+      try { history.replaceState(history.state, '', url.href); } catch {}
+      return entry === release.id;
+    }
+    try {
+      const continuing = sessionStorage.getItem(updateTransitionKey) === release.id;
+      sessionStorage.removeItem(updateTransitionKey);
+      return continuing;
+    } catch { return false; }
+  })();
+  async function fade(element, from, to, duration) {
+    await element.animate([{opacity:from},{opacity:to}],
+      {duration,easing:'ease-in-out',fill:'forwards'}).finished.catch(() => {});
+  }
+  const openingFilm = (async () => {
+    if (resumingDoorUpdate || reducedMotion.matches) {
+      storefront.dataset.settled = 'true';
+      if (reducedMotion.matches) studioCard.hidden = true;
+      return;
+    }
+    const art = [...storefront.querySelectorAll('img')];
+    const exteriorReady = Promise.race([
+      Promise.all(art.map(image => image.decode?.().catch(() => {}))),
+      delay(4000)
+    ]);
+    const logo = studioCard.querySelector('img');
+    const logoReady = await Promise.race([logo.decode().then(() => true, () => false), delay(1500)]);
+    if (logoReady) {
+      audio.cue('walker');
+      await fade(logo,0,1,1000);
+      await delay(1000);
+      await fade(logo,1,0,550);
+    }
+    await exteriorReady;
+    storefront.dataset.lit = 'true';
+    audio.scene('exterior');
+    audio.cue('neon');
+    const durationMs = parseFloat(getComputedStyle(storefront).getPropertyValue('--opening-duration'));
+    const timeLapse = delay(Number.isFinite(durationMs) ? durationMs : 4000);
+    await fade(studioCard,1,0,500);
+    studioCard.hidden = true;
+    if (!shell.hidden && !form.hidden && document.activeElement === document.body) input.focus({preventScroll:true});
+    await timeLapse;
+  })();
+  let busy = false;
+  let retryInvitation = '';
+  let gameHtml = null;
+  let requestedEntry = new URLSearchParams(location.search).get('m');
+
+  function readSetting(name) {
+    try { return localStorage.getItem(name); } catch { return null; }
+  }
+  function saveSetting(name, value) {
+    try { localStorage.setItem(name, value); return true; } catch { return false; }
+  }
+  window.__arcadeRelease = release.id;
+  window.__arcadeCheckUpdate = checkUpdate;
+  window.__arcadeOfflineReady = false;
+
+  async function registerWorker(target) {
+    const url = new URL('sw.js', base);
+    url.searchParams.set('v', target.id);
+    url.searchParams.set('attempt', Date.now());
+    // A legacy worker cannot reject a stale script at its own URL. Check the
+    // same qualified URL before it can replace the current registration.
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    try {
+      const response = await fetch(url, {cache:'no-store', credentials:'omit', redirect:'error', referrerPolicy:'no-referrer', signal:controller.signal});
+      if (!response.ok || response.url !== url.href) throw Error('worker');
+      const source = await response.text();
+      const config = source.match(/^const release = (\{[^\r\n]+\});$/m)?.[1];
+      const candidate = JSON.parse(config || 'null');
+      if (candidate?.id !== target.id || candidate.builtAt !== target.builtAt) throw Error('worker');
+    } finally { clearTimeout(timeout); }
+    return navigator.serviceWorker.register(url, {scope: base.href, updateViaCache:'none'});
+  }
+
+  async function publishedRelease() {
+    const url = new URL('play.html', base);
+    url.searchParams.set('arcade-check', Date.now());
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    try {
+      const response = await fetch(url, {cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer', signal:controller.signal});
+      if (!response.ok || !response.url || new URL(response.url).origin !== base.origin || !response.headers.get('Content-Type')?.includes('text/html')) throw Error('release');
+      const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const id = doc.querySelector('meta[name="private-arcade-build"]')?.content;
+      const builtAt = Number(doc.querySelector('meta[name="private-arcade-build-time"]')?.content);
+      if (!/^[a-f0-9]{20}$/.test(id) || !Number.isSafeInteger(builtAt) || builtAt <= 0 ||
+          !doc.querySelector('script[src="./launcher-' + id + '.js"]')) throw Error('release');
+      return {id, builtAt};
+    } finally { clearTimeout(timeout); }
+  }
+
+  function identify(worker, message, timeout = 800) {
+    if (!worker) return Promise.resolve(null);
+    return new Promise(resolve => {
+      const channel = new MessageChannel();
+      const timer = setTimeout(() => finish(null), timeout);
+      function finish(value) {
+        clearTimeout(timer);
+        channel.port1.close();
+        resolve(value);
+      }
+      channel.port1.onmessage = event => finish(event.data);
+      try { worker.postMessage(message, [channel.port2]); }
+      catch { finish(null); }
+    });
+  }
+
+  async function waitForRelease(target) {
+    if (!('serviceWorker' in navigator)) return false;
+    if (checkingUpdate?.id === target.id) return checkingUpdate.ready;
+    if (checkingUpdate?.builtAt >= target.builtAt) return false;
+    const ready = (async () => {
+      const installedVersion = worker => identify(worker, 'arcade-installation');
+      const isTarget = current => current?.id === target.id && current.builtAt === target.builtAt;
+      const existing = await navigator.serviceWorker.getRegistration(base.href);
+      const current = await installedVersion(existing?.active || navigator.serviceWorker.controller);
+      if (isTarget(current) && existing?.active === navigator.serviceWorker.controller) return true;
+      if (current?.builtAt >= target.builtAt && !isTarget(current)) return false;
+      return new Promise(resolve => {
+        const observed = new Set();
+        const nudged = new Set();
+        let reg, finished = false;
+        const poll = setInterval(check, 1500);
+        const timeout = setTimeout(() => finish(false), 75000);
+        function finish(value) {
+          if (finished) return;
+          finished = true;
+          clearInterval(poll);
+          clearTimeout(timeout);
+          reg?.removeEventListener('updatefound', observe);
+          navigator.serviceWorker.removeEventListener('controllerchange', check);
+          for (const worker of observed) worker.removeEventListener('statechange', check);
+          resolve(value);
+        }
+        async function check() {
+          const controlling = await installedVersion(navigator.serviceWorker.controller);
+          if (finished) return;
+          if (isTarget(controlling)) return finish(true);
+          const waiting = reg?.waiting || existing?.waiting;
+          if (waiting && isTarget(await installedVersion(waiting))) {
+            if (!nudged.has(waiting)) {
+              nudged.add(waiting);
+              try { waiting.postMessage('arcade-activate'); } catch {}
+            }
+            // Chromium can hold a complete worker in waiting after a
+            // history restore. A current worker can open its verified cache.
+            if (controlling?.cachedNavigation) finish(true);
+          } else if (observed.size && [...observed].every(worker => worker.state === 'redundant')) {
+            finish(false);
+          }
+        }
+        const hasTargetScript = worker => worker && new URL(worker.scriptURL).searchParams.get('v') === target.id;
+        function observe() {
+          const worker = reg?.installing || reg?.waiting;
+          if (hasTargetScript(worker) && !observed.has(worker)) {
+            observed.add(worker);
+            worker.addEventListener('statechange', check);
+          }
+          check();
+        }
+        navigator.serviceWorker.addEventListener('controllerchange', check);
+        if (isTarget(current) || hasTargetScript(existing?.waiting) || hasTargetScript(existing?.installing)) {
+          reg = existing;
+          reg?.addEventListener('updatefound', observe);
+          observe();
+          return;
+        }
+        registerWorker(target).then(result => {
+          if (finished) return;
+          reg = result;
+          reg.addEventListener('updatefound', observe);
+          observe();
+          if (!reg.installing && !reg.waiting && new URL(reg.active?.scriptURL || base.href).searchParams.get('v') !== target.id) finish(false);
+        }, () => finish(false));
+      });
+    })();
+    checkingUpdate = {...target, ready};
+    try { return await ready; } finally {
+      if (checkingUpdate?.ready === ready) checkingUpdate = undefined;
+    }
+  }
+
+  function canOpenUpdate() {
+    return !activeLoad && (!input.isConnected || !input.value.trim()) && (!busy || keySaved);
+  }
+
+  function openUpdate(entry, enterUpdated) {
+    const url = new URL(base);
+    if (/^[2-7]$/.test(entry || '')) url.searchParams.set('m', entry);
+    if (enterUpdated) url.searchParams.set('enter-updated', enterUpdated);
+    location.replace(url.href);
+  }
+
+  function watchInstallProgress(target, report) {
+    const expectedWorkerPath = new URL('sw.js', base).pathname;
+    let verifiedCount = 0;
+    let totalCount = 0;
+    let progressWorker;
+    const onProgress = event => {
+      const data = event.data;
+      if (data?.type !== 'arcade-update-progress' || data.id !== target.id) return;
+      if (progressWorker && progressWorker !== event.source) return;
+      if (event.source?.state !== 'installing') return;
+      let workerUrl;
+      try { workerUrl = new URL(event.source.scriptURL); } catch { return; }
+      if (workerUrl.origin !== base.origin || workerUrl.pathname !== expectedWorkerPath) return;
+      if (workerUrl.searchParams.get('v') !== target.id) return;
+      if ((workerUrl.searchParams.get('attempt') || '') !== data.attempt) return;
+      if (!Number.isSafeInteger(data.total) || data.total < 1 || data.total > 128) return;
+      if (!Number.isSafeInteger(data.completed) || data.completed < 1 || data.completed > data.total) return;
+      if ((totalCount && data.total !== totalCount) || data.completed < verifiedCount) return;
+      progressWorker = event.source;
+      totalCount = data.total;
+      verifiedCount = data.completed;
+      report(verifiedCount, totalCount);
+    };
+    navigator.serviceWorker?.addEventListener('message', onProgress);
+    return () => navigator.serviceWorker?.removeEventListener('message', onProgress);
+  }
+
+  async function checkUpdate(canReload = () => true) {
+    if (updateDialog?.isConnected) return;
+    const previous = document.activeElement;
+    const dialog = document.createElement('dialog');
+    updateDialog = dialog;
+    dialog.id = 'arcade-update-dialog';
+    dialog.className = 'arcade-transfer-dialog';
+    dialog.setAttribute('aria-labelledby','arcade-update-heading');
+    dialog.innerHTML = '<h2 class="arcade-transfer-title" id="arcade-update-heading">Game updates</h2><p class="arcade-transfer-message" role="status" aria-live="polite"></p><progress class="arcade-transfer-meter" aria-label="Downloading and verifying game update" hidden></progress><div class="arcade-transfer-actions"><button type="button">Close</button><button type="button" data-update-retry hidden>Retry update</button><button type="button" data-update-apply hidden>Open update</button></div>';
+    const message = dialog.querySelector('[role="status"]');
+    const meter = dialog.querySelector('progress');
+    const [close, retry, apply] = dialog.querySelectorAll('button');
+    close.onclick = () => dialog.close();
+    dialog.addEventListener('close', () => {
+      dialog.remove();
+      if (previous?.isConnected) previous.focus({preventScroll:true});
+    });
+    dialog.addEventListener('keydown', e => e.stopPropagation());
+    document.body.append(dialog);
+    dialog.showModal();
+    close.focus();
+    apply.onclick = () => {
+      if (!canReload()) {
+        message.textContent = 'Return to the arcade menu to open the update.';
+        return;
+      }
+      if (!canOpenUpdate()) {
+        message.textContent = 'Finish opening your invitation first, then check again.';
+        return;
+      }
+      openUpdate();
+    };
+    async function run() {
+      retry.hidden = true;
+      if (navigator.onLine === false) {
+        message.textContent = 'You’re offline. Connect to check for updates.';
+        retry.hidden = false;
+        return;
+      }
+      message.textContent = 'Checking for updates…';
+      let target;
+      try { target = await publishedRelease(); } catch {
+        message.textContent = navigator.onLine === false
+          ? 'You’re offline. Connect to check for updates.'
+          : 'Couldn’t check for updates. Try again when connected.';
+        retry.hidden = false;
+        return;
+      }
+      if (target.id === release.id || target.builtAt <= release.builtAt) {
+        message.textContent = 'You’re up to date.';
+        return;
+      }
+      message.textContent = 'Preparing update…';
+      meter.removeAttribute('value');
+      meter.hidden = false;
+      const stopProgress = watchInstallProgress(target, (verifiedCount, totalCount) => {
+        if (!dialog.open) return;
+        meter.max = totalCount;
+        meter.value = verifiedCount;
+        const noun = totalCount === 1 ? 'file' : 'files';
+        const finishing = verifiedCount === totalCount ? ' · Finishing update…' : '';
+        message.textContent = verifiedCount + ' of ' + totalCount + ' game ' + noun + ' verified' + finishing;
+      });
+      let ready;
+      try { ready = await waitForRelease(target).catch(() => false); }
+      finally { stopProgress(); }
+      meter.hidden = true;
+      if (!ready) {
+        message.textContent = 'The update couldn’t finish. Your current game is ready to play.';
+        retry.hidden = false;
+        if (dialog.open) retry.focus({preventScroll:true});
+        return;
+      }
+      message.textContent = 'Update ready.';
+      apply.hidden = false;
+    }
+    retry.onclick = run;
+    await run();
+  }
+
+  function doorState(state, message) {
+    storefront.dataset.state = state;
+    doorStatus.textContent = state === 'loading' ? 'Loading…' : message;
+    doorProgress.hidden = !['loading','installing'].includes(state);
+    door.hidden = !['enter','update','failed','unchecked','rechecking'].includes(state);
+    updateDoor.hidden = !['update','failed','unchecked'].includes(state);
+    updateDoor.firstElementChild.textContent = state === 'unchecked' ? 'CHECK AGAIN' : 'UPDATE GAME!';
+  }
+
+  async function checkDoor() {
+    await openingFilm;
+    const checking = storefront.dataset.state === 'unchecked' ? 'rechecking' : 'checking';
+    doorState(checking, 'Checking for updates…');
+    let installed, target;
+    if ('serviceWorker' in navigator) {
+      try {
+        const registration = await navigator.serviceWorker.getRegistration(base.href);
+        installed = await identify(registration?.active, 'arcade-installation');
+      } catch { /* The hosted check can still succeed without a local worker. */ }
+    }
+    if (navigator.onLine !== false) {
+      try { target = await publishedRelease(); }
+      catch { /* Keep the installed game playable if the host cannot be reached. */ }
+    }
+    if (storefront.dataset.state !== checking) return;
+    const checkedHost = Boolean(target);
+    // A verified newer installation can also be opened entirely offline.
+    if (installed?.builtAt > (target?.builtAt || 0)) target = installed;
+    if (target && target.builtAt > release.builtAt && target.id !== release.id) {
+      doorTarget = target;
+      doorState('update', 'A new version is available.');
+    } else {
+      if (checkedHost) doorState('enter', '');
+      else doorState('unchecked', navigator.onLine === false
+        ? 'Offline. Your saved game is ready to play.'
+        : 'Couldn’t check for updates. You can still enter the arcade.');
+    }
+    if (document.activeElement === document.body) door.focus({preventScroll:true});
+  }
+
+  async function installDoorUpdate() {
+    if (!gameHtml) return;
+    if (!['update','failed'].includes(storefront.dataset.state) || !doorTarget) return;
+    doorState('installing','Downloading and verifying update…');
+    doorProgress.removeAttribute('value');
+    const stopProgress = watchInstallProgress(doorTarget, (done,total) => {
+      doorProgress.max = total; doorProgress.value = done;
+      doorStatus.textContent = done + ' of ' + total + ' update files verified';
+    });
+    let ready;
+    try { ready = await waitForRelease(doorTarget); }
+    catch { ready = false; }
+    finally { stopProgress(); }
+    if (ready) {
+      doorStatus.textContent = 'Update installed. Opening the new edition…';
+      try {
+        if (!reducedMotion.matches) {
+          studioCard.hidden = false;
+          await fade(studioCard,0,1,340);
+        }
+        openUpdate(requestedEntry, doorTarget.id);
+        return;
+      } catch { studioCard.hidden = true; }
+    }
+    doorState('failed','Update interrupted. Retry or play this edition.');
+    door.focus({preventScroll:true});
+  }
+  door.addEventListener('click', () => {
+    if (gameHtml && ['enter','update','failed','unchecked','rechecking'].includes(storefront.dataset.state)) openArcade();
+  });
+  updateDoor.addEventListener('click', () => {
+    if (storefront.dataset.state === 'unchecked') checkDoor();
+    else installDoorUpdate();
+  });
+  const phaseLabels = {
+    invitation:'Family arcade',download:'Transfer',verify:'Integrity check',unlocking:'Private access',
+    opening:'Arcade setup',preparing:'Offline setup',offline:'Saved on this device',ready:'Family arcade',error:'Try again'
+  };
+  function show(phase, message, detail = '') {
+    const needsInput = phase === 'invitation' || phase === 'error';
+    if (phase === 'error' || (needsInput && resumingDoorUpdate)) studioCard.hidden = true;
+    document.body.classList.toggle('arcade-needs-input', needsInput);
+    shell.hidden = !needsInput;
+    shell.dataset.phase = phase;
+    phaseLabel.textContent = phaseLabels[phase];
+    status.textContent = message;
+    hint.textContent = detail;
+    hint.hidden = !detail;
+    transfer.hidden = phase !== 'download';
+  }
+
+  const sizeText = bytes => (bytes / 1e6).toFixed(1) + ' MB';
+  function downloadProgress(bytes) {
+    progress.max = release.bytes;
+    progress.value = bytes;
+    doorProgress.max = release.bytes;
+    doorProgress.value = bytes;
+    transferDetail.textContent = sizeText(bytes) + ' of ' + sizeText(release.bytes);
+  }
+
+  function invitationKey(invitation) {
+    let fragment = invitation.trim();
+    if (/^https?:\/\//i.test(fragment)) {
+      try { fragment = new URL(fragment).hash; } catch { return ''; }
+    }
+    if (fragment.startsWith('#')) fragment = fragment.slice(1);
+    if (fragment.startsWith('k=')) fragment = fragment.slice(2);
+    return /^[A-Za-z0-9_-]{43}$/.test(fragment) ? fragment : '';
+  }
+
+  // The password opens an envelope carried in the private invitation fragment.
+  // The public site never receives the envelope or the family's password.
+  const pendingGrantKey=scopePrefix+'pending-family-link';
+  const grantPattern=/^f=1\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{80}$/;
+  let pendingGrant=readSetting(pendingGrantKey)||'';
+  function invitationGrant(value){
+    let fragment=value.trim();
+    if (/^https?:\/\//i.test(fragment)){
+      try{
+        const url=new URL(fragment);
+        if(url.origin!==base.origin||!url.pathname.startsWith(base.pathname))return '';
+        fragment=url.hash;
+      }catch{return ''}
+    }
+    fragment=fragment.replace(/^#/,'');
+    return grantPattern.test(fragment)?fragment:'';
+  }
+  function unpack64(text){
+    return Uint8Array.from(atob(text.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  }
+  function pack64(bytes) {
+    return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+
+  const isHomeApp=()=>navigator.standalone===true || matchMedia('(display-mode: standalone)').matches;
+  const isAppleBrowser=()=>!isHomeApp() && (navigator.standalone===false || /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
+  const enrollmentTTL=1800;
+  const enrollmentBox={name:'arcade_enrollment_box',path:base.pathname+'__home-enrollment-box'};
+  const enrollmentSeed={name:'arcade_enrollment_seed',path:base.pathname+'__home-enrollment-seed'};
+  const enrollmentContext=new TextEncoder().encode(base.href+'|arcade-home-v1');
+
+  function setEnrollmentCookie({name,path},value='') {
+    document.cookie=name+'='+value+'; Path='+path+'; Max-Age='+(value?enrollmentTTL:0)+'; Secure; SameSite=Strict';
+  }
+
+  async function enrollmentController() {
+    if (!('serviceWorker' in navigator)) return null;
+    async function current() {
+      const worker=navigator.serviceWorker.controller;
+      const supported=await identify(worker,'arcade-enrollment-frame');
+      return supported===true && worker===navigator.serviceWorker.controller ? worker : null;
+    }
+    const existing=await current();
+    if(existing)return existing;
+    let timeout;
+    try{
+      return await Promise.race([
+        waitForRelease(release).then(current),
+        new Promise(resolve=>{timeout=setTimeout(()=>resolve(null),8500);})
+      ]);
+    }catch{return null;}
+    finally{clearTimeout(timeout);}
+  }
+
+  function getEnrollmentCookie(worker,{name,path}) {
+    // The worker serves these frame documents locally and never fetches
+    // their paths. A real scoped Document is needed for the cookie getter.
+    if(worker!==navigator.serviceWorker.controller)return Promise.resolve('');
+    return new Promise(resolve=>{
+      const frame=document.createElement('iframe');
+      const timeout=setTimeout(()=>finish(''),1800);
+      function finish(value) {
+        clearTimeout(timeout);
+        frame.remove();
+        resolve(value);
+      }
+      frame.hidden=true;
+      frame.title='Private Home Screen setup';
+      frame.onload=()=>{
+        try{
+          const page=frame.contentDocument;
+          if(!page?.querySelector('meta[name="arcade-enrollment-frame"]'))return finish('');
+          const cookie=page.cookie.split(';').map(row=>row.trim()).find(row=>row.startsWith(name+'='));
+          finish(cookie?.slice(name.length+1) || '');
+        }catch{finish('');}
+      };
+      frame.onerror=()=>finish('');
+      frame.src=path;
+      document.body.append(frame);
+    });
+  }
+
+  function clearHomeEnrollment() {
+    try {
+      setEnrollmentCookie(enrollmentBox);
+      setEnrollmentCookie(enrollmentSeed);
+    } catch {}
+  }
+
+  async function issueHomeEnrollment(token) {
+    if (!isAppleBrowser() || !invitationKey(token)) return false;
+    try {
+      const seed=crypto.getRandomValues(new Uint8Array(32));
+      const key=await crypto.subtle.importKey('raw',seed,'AES-GCM',false,['encrypt']);
+      const iv=crypto.getRandomValues(new Uint8Array(12));
+      const expires=Date.now()+enrollmentTTL*1000;
+      const data=new TextEncoder().encode(expires+':'+token);
+      const encrypted=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enrollmentContext},key,data));
+      const box=pack64([...iv,...encrypted]), wrappingSeed=pack64(seed);
+      // iPadOS 17.2+ copies site cookies at Add to Home Screen. The box and
+      // its seed have disjoint paths and neither exposes the cartridge key.
+      setEnrollmentCookie(enrollmentBox,box);
+      setEnrollmentCookie(enrollmentSeed,wrappingSeed);
+      return true;
+    } catch { return false; }
+  }
+
+  async function readHomeEnrollment() {
+    if (!isHomeApp()) return '';
+    try {
+      const worker=await enrollmentController();
+      if(!worker)return '';
+      const [encodedBox,encodedSeed]=await Promise.all([getEnrollmentCookie(worker,enrollmentBox),getEnrollmentCookie(worker,enrollmentSeed)]);
+      if(!/^[A-Za-z0-9_-]{114}$/.test(encodedBox)||!/^[A-Za-z0-9_-]{43}$/.test(encodedSeed))return '';
+      const box=unpack64(encodedBox);
+      const key=await crypto.subtle.importKey('raw',unpack64(encodedSeed),'AES-GCM',false,['decrypt']);
+      const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:box.subarray(0,12),additionalData:enrollmentContext},key,box.subarray(12));
+      const [expires,token]=new TextDecoder().decode(data).split(':');
+      const remaining=Number(expires)-Date.now();
+      return remaining>0 && remaining<=enrollmentTTL*1000 ? invitationKey(token) : '';
+    } catch { return ''; }
+  }
+  async function unseal(key,box){
+    const bytes=unpack64(box);
+    return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12)},key,bytes.subarray(12)));
+  }
+  async function familyToken(password){
+    const [,salt,box]=pendingGrant.split('.');
+    const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:unpack64(salt),iterations:310000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);
+    const raw=await unseal(key,box);
+    return pack64(raw);
+  }
+  async function unlockRootPassword(value){
+    const password = value.normalize('NFKC').trim().toLowerCase();
+    const access = release.passwordAccess;
+    if (!password || password.length > 256 || access?.v !== 1) throw Error('password');
+    const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({
+      name:'PBKDF2', salt:unpack64(access.salt), iterations:access.iterations, hash:'SHA-256',
+    }, material, {name:'AES-GCM', length:256}, false, ['decrypt']);
+    const box = unpack64(access.box);
+    const raw = new Uint8Array(await crypto.subtle.decrypt({
+      name:'AES-GCM', iv:box.subarray(0,12),
+      additionalData:new TextEncoder().encode('Super Splash Bros. & Sisters family password v1'),
+    }, key, box.subarray(12)));
+    if (raw.length !== 32) throw Error('password');
+    return pack64(raw);
+  }
+  function requestFamilyPassword(retry=false, empty=false){
+    const detail=empty?'Type the family password, then tap Unlock game.':retry?'Check the password and try again.':'Enter the password once on this device.';
+    show('invitation',retry?'Try the family password again':empty?'Password needed':'Enter the family password',detail);
+    form.hidden=false;
+    input.type='password';
+    form.querySelector('label').textContent='Family password';
+    input.placeholder='Family password';
+    input.value='';
+    input.setAttribute('aria-invalid',String(retry||empty));
+    form.querySelector('button').textContent='Unlock game';
+    input.focus({preventScroll:true});
+  }
+
+  function prepareFamilySharing(){
+    const link = base.href;
+    window.__arcadeShareFamily = async button => {
+      try {
+        if (navigator.share) {
+          await navigator.share({title:'Super Splash Bros. & Sisters',url:link});
+          return;
+        }
+        await navigator.clipboard.writeText(link);
+        button.textContent='Game link copied';
+      } catch (error) {
+        if (error.name !== 'AbortError') window.prompt('Copy the game link',link);
+      }
+    };
+  }
+
+  async function readEnvelope(response, part, onProgress) {
+    if(!response.ok)throw Error('download');
+    const length=Number(response.headers.get('content-length'));
+    if(length&&length!==part.bytes&&!response.headers.get('content-encoding'))throw Error('damage');
+    let bytes;
+    if(response.body?.getReader){
+      bytes=new Uint8Array(part.bytes);
+      const reader=response.body.getReader();
+      let count=0,last=0;
+      try{
+        while(true){
+          const {done,value}=await reader.read();
+          if(done)break;
+          if(count+value.length>bytes.length){await reader.cancel();throw Error('damage');}
+          bytes.set(value,count);count+=value.length;
+          if(count-last>=65536){onProgress?.(count);last=count;}
+        }
+      }finally{reader.releaseLock();}
+      if(count!==bytes.length)throw Error('damage');
+    }else bytes=new Uint8Array(await response.arrayBuffer());
+    if(bytes.length!==part.bytes)throw Error('damage');
+    const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+    if(Array.from(digest,n=>n.toString(16).padStart(2,'0')).join('')!==part.digest)throw Error('damage');
+    return bytes;
+  }
+  async function openPart(part, signal, first=false, update){
+    const url=new URL(part.payload,base).href;
+    let bytes, stored=false;
+    if(cache)try{
+      const candidate=await cache.match(url);
+      if(candidate){bytes=await readEnvelope(candidate,part);stored=true;}
+    }catch{try{await cache.delete(url);}catch{}}
+    if(!bytes&&cache)try{
+      const candidate=await caches.match(url);
+      if(candidate)bytes=await readEnvelope(candidate,part);
+    }catch{}
+    signal?.throwIfAborted();
+    if(!bytes){
+      update?.(0,part.bytes);
+      if(first){show('download','Downloading the game','Keep this tab open while the files arrive.');downloadProgress(0);}
+      let response;
+      try{response=await fetch(url,{cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal});}
+      catch(e){if(signal?.aborted)throw e;throw Error('download');}
+      try{bytes=await readEnvelope(response,part,first?downloadProgress:count=>update?.(count,part.bytes));}
+      catch(error){if(signal?.aborted||error.message==='damage')throw error;throw Error('download');}
+    }
+    signal?.throwIfAborted();
+    if(first)show('verify','Verifying game files');
+    if(first)show('unlocking','Checking your invitation');
+    let plain;
+    try{plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12)},decryptionKey,bytes.subarray(12));}
+    catch{throw Error(first?'invite':'damage');}
+    if(first)show('opening','Preparing the arcade');
+    let text;
+    try{text=release.codec==='gzip'?await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text():new TextDecoder().decode(plain);}
+    catch{throw Error('damage');}
+    let value=text;
+    if(part!==release)try{value=JSON.parse(text);}catch{throw Error('damage');}
+    signal?.throwIfAborted();
+    if(cache)try{
+      if(!stored)await cache.put(url,new Response(bytes,{headers:{'Content-Type':'application/octet-stream'}}));
+      const index=release.parts.indexOf(part);
+      if(index>=0)await cache.put(new URL('part-'+index+'-'+release.id,base).href,new Response(part.digest));
+    }catch{}
+    signal?.throwIfAborted();
+    return value;
+  }
+  async function importInvitation(token){
+    const encoded=token.replace(/-/g,'+').replace(/_/g,'/');
+    const raw=Uint8Array.from(atob(encoded+'='),c=>c.charCodeAt(0));
+    if(btoa(String.fromCharCode(...raw)).replace(/=+$/,'')!==encoded)throw Error('invite');
+    return crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['decrypt']);
+  }
+  // Install the exact shell that opens these bytes. Recheck the active worker
+  // on every online launch so a future family release can arrive in one visit.
+  async function prepareOffline(cache) {
+    if (!cache || !('serviceWorker' in navigator)) return false;
+    const shellUrl = new URL(release.shell, base).href;
+    const ready = await waitForRelease(release);
+    return ready && !!(await cache.match(shellUrl));
+  }
+
+  const fullMarker=new URL('full-'+release.id,base).href;
+  const prefetchedMarker=new URL('prefetched-'+release.id,base).href;
+  async function hasAll(){
+    if(!cache||!keySaved)return false;
+    if(!(await cache.match(fullMarker))&&!(await cache.match(prefetchedMarker)))return false;
+    const urls=[release.shell,...[release,...release.parts].map(p=>p.payload)];
+    for(const url of urls)if(!(await cache.match(new URL(url,base).href)))return false;
+    return true;
+  }
+  function interactiveLoad(work, saving=false, title='Opening game files'){
+    if(activeLoad)return Promise.resolve(false);
+    const dialog=document.createElement('dialog'),previous=document.activeElement;
+    dialog.className='arcade-transfer-dialog';
+    dialog.setAttribute('aria-labelledby','arcade-transfer-heading');
+    dialog.innerHTML='<h2 class="arcade-transfer-title" id="arcade-transfer-heading"></h2><p class="arcade-transfer-message" role="status" aria-live="polite"></p><progress class="arcade-transfer-meter" aria-label="File download" hidden></progress><div class="arcade-transfer-actions"><button type="button">Cancel</button><button type="button" hidden>Retry</button></div>';
+    dialog.querySelector('h2').textContent=saving?'Save for offline play':title;
+    const message=dialog.querySelector('p'),meter=dialog.querySelector('progress'),[cancel,again]=dialog.querySelectorAll('button');
+    document.body.append(dialog);dialog.showModal();cancel.focus();
+    const controller=new AbortController();activeLoad=controller;
+    const tag=crypto.randomUUID();
+    let pushed=false;
+    try{history.pushState({...history.state,arcadeLoad:tag},'');pushed=true;}catch{}
+    return new Promise(resolve=>{
+      let ended=false;
+      const finish=ok=>{
+        if(ended)return;ended=true;controller.abort();
+        removeEventListener('popstate',back);
+        function close(){
+          clearTimeout(fallback);removeEventListener('popstate',close);
+          activeLoad=null;dialog.close();dialog.remove();
+          if(previous?.isConnected)previous.focus({preventScroll:true});
+          resolve(ok);
+        }
+        let fallback;
+        if(pushed&&history.state?.arcadeLoad===tag){
+          addEventListener('popstate',close,{once:true});
+          fallback=setTimeout(close,800);history.back();
+        }else close();
+      };
+      const back=()=>finish(false);
+      addEventListener('popstate',back);
+      dialog.addEventListener('keydown',e=>{
+        e.stopPropagation();
+        if(e.key==='Escape'){e.preventDefault();finish(false);}
+      });
+      cancel.onclick=()=>finish(false);
+      dialog.oncancel=e=>{e.preventDefault();finish(false);};
+      async function run(){
+        again.hidden=true;meter.hidden=true;message.textContent=saving?'Checking saved game files…':'Checking this device…';
+        try{
+          const result=await work(controller.signal,(bytes,total)=>{if(ended)return;meter.max=total;meter.value=bytes;meter.hidden=false;message.textContent=sizeText(bytes)+' of '+sizeText(total);});
+          if(ended)return;
+          if(saving){meter.hidden=true;message.textContent='Ready to play offline';cancel.textContent='Done';cancel.onclick=()=>finish(true);}
+          else if(result){result();finish(true);}
+          else finish(true);
+        }catch(error){
+          if(ended)return;meter.hidden=true;
+          message.textContent=error.message==='storage'?'This device could not save the full game. Check available storage or reopen the invitation in Safari.':error.message==='damage'?'The file could not be verified. Retry to get a fresh copy.':'The transfer was interrupted. Check your connection and retry.';
+          again.hidden=false;again.focus();
+        }
+      }
+      again.onclick=run;run();
+    });
+  }
+  function installLoader(){
+    window.__arcadePart=(index,apply,title)=>{
+      if(!Number.isInteger(index)||!release.parts[index]||typeof apply!=='function')return Promise.resolve(false);
+      return interactiveLoad(async(signal,update)=>{
+        const value=await openPart(release.parts[index],signal,false,update);
+        return ()=>apply(value);
+      },false,title);
+    };
+    window.__arcadeSaveOffline=()=>interactiveLoad(async(signal,update)=>{
+      if(!keySaved||!cache)throw Error('storage');
+      if(!(await shellSetup)){shellSetup=prepareOffline(cache).catch(()=>false);if(!(await shellSetup))throw Error('storage');}
+      // The invitation was authenticated before entering. Recheck the actual
+      // cached core, in case storage was evicted during play.
+      const coreUrl=new URL(release.payload,base).href;
+      let coreValid=false;
+      try{const stored=await cache.match(coreUrl);if(stored){await readEnvelope(stored,release);coreValid=true;}}catch{}
+      if(!coreValid)await openPart(release,signal,false,update);
+      for(const part of release.parts)await openPart(part,signal,false,update);
+      signal.throwIfAborted();
+      for(const part of [release,...release.parts])if(!(await cache.match(new URL(part.payload,base).href)))throw Error('storage');
+      await cache.put(fullMarker,new Response('1'));
+      if(!(await hasAll()))throw Error('storage');
+      window.__arcadeOfflineReady=true;
+    },true);
+  }
+  function addSplashAttract(container, source, before = null) {
+    if (!source) return;
+    const display = document.createElement('div');
+    display.className = 'splash-attract';
+    display.setAttribute('aria-hidden','true');
+    const image = document.createElement('img');
+    image.alt = '';
+    image.src = source;
+    display.append(image);
+    container.insertBefore(display,before);
+    return image;
+  }
+
+  async function openArcade(fromBlack = false) {
+    doorState('entering', '');
+    audio.scene('silent');
+    audio.cue('door');
+    // This asset is read from the authenticated cartridge, never from the public shell.
+    const splashArt = gameHtml.match(/<meta name="arcade-splash-attract" content="(data:image\/webp;base64,[A-Za-z0-9+/=]+)">/)?.[1];
+    if (!requestedEntry && !reducedMotion.matches) {
+      const room = entryShot.querySelector('.arcade-room');
+      const art = room.querySelector('img');
+      const attract = addSplashAttract(room,splashArt,room.querySelector('.arcade-cabinet'));
+      const available = await Promise.race([
+        Promise.all([art.decode(), attract?.decode()]).then(() => true, () => false),
+        delay(450)
+      ]);
+      if (available) {
+        const cabinets = [...room.querySelectorAll('.arcade-cabinet')];
+        for (let remaining = cabinets.length - 1; remaining > 0; remaining--) {
+          const next = Math.floor(Math.random() * (remaining + 1));
+          [cabinets[remaining], cabinets[next]] = [cabinets[next], cabinets[remaining]];
+        }
+        entryShot.hidden = false;
+        if (!fromBlack) entryShot.getBoundingClientRect();
+        entryShot.classList.add('is-entering');
+        studioCard.hidden = true;
+        if (fromBlack) room.getBoundingClientRect();
+        else await delay(400);
+        room.classList.add('is-visible');
+        await delay(550);
+        for (const cabinet of cabinets) {
+          cabinet.classList.add('is-powered');
+          audio.cue('power');
+          await delay(140 + Math.random() * 170);
+        }
+        await delay(900);
+      }
+    }
+    await enter(splashArt);
+  }
+
+  async function enter(splashArt) {
+    if (gameHtml === null) return;
+    const html = gameHtml;
+    const cabinetUI = document.querySelector('#arcade-room-ui').content.cloneNode(true);
+    const appSettings = [
+      'meta[name="referrer"]', 'meta[name="robots"]',
+      'meta[name="apple-mobile-web-app-capable"]', 'meta[name="apple-mobile-web-app-title"]',
+      'meta[name="private-arcade-build"]', 'meta[name="private-arcade-build-time"]', 'link[rel="canonical"]', 'link[rel="manifest"]',
+      'link[rel="apple-touch-icon"]', 'link[rel="icon"]'
+    ].flatMap(selector => {
+      const element = document.head.querySelector(selector);
+      return element ? [[selector, element.cloneNode(true)]] : [];
+    });
+    // Run the original document at the current top-level origin. All game
+    // scripts, local saves, user gestures, fullscreen and reload keep their semantics.
+    gameHtml = null;
+    document.open();
+    installLoader();
+    document.write(html);
+    document.close();
+    for (const [selector, setting] of appSettings) {
+      const previous = document.head.querySelector(selector);
+      if (previous) previous.replaceWith(setting);
+      else document.head.append(setting);
+    }
+    if (!requestedEntry) {
+      bindArcadeAudio();
+      installCabinetRoom(cabinetUI,splashArt);
+    }
+    if (requestedEntry === '2' || requestedEntry === '3') {
+      if(!(await window.CupModeAssets?.prepare('race')))return;
+      document.querySelector('[data-arcade-entry="2"]')?.click();
+      if (requestedEntry === '3') document.querySelector('[data-arcade-entry="3"]')?.click();
+    } else if(requestedEntry === '4') {
+      document.querySelector('[data-arcade-entry="4"]')?.click();
+    } else if(requestedEntry === '5') {
+      document.querySelector('[data-arcade-entry="5"]')?.click();
+      document.querySelector('[data-stop="6"]')?.click();
+      document.querySelector('[data-stage-pick="6"]')?.click();
+    } else if(requestedEntry === '6' || requestedEntry === '7') {
+      document.querySelector('[data-arcade-entry="'+requestedEntry+'"]')?.click();
+    }
+  }
+
+  function installCabinetRoom(ui, splashArt) {
+    document.body.append(ui);
+    const room = document.querySelector('#cabinet-room');
+    const roomStatus = room.querySelector('.cabinet-status');
+    const wall = room.querySelector('.cabinet-wall');
+    const lobby = document.querySelector('#lobby');
+    const scrim = document.querySelector('#scrim');
+    const back = document.querySelector('.cabinet-room-return');
+    const crt = document.querySelector('#splash-crt');
+    const glass = crt.querySelector('.splash-crt-glass');
+    const home = glass.querySelector('.splash-home');
+    const homeArt = home.querySelector('.splash-home-art');
+    const homeStart = home.querySelector('.splash-home-start');
+    const titleArt = document.querySelector('meta[name="arcade-splash-title-art"]')?.content;
+    if (titleArt) homeArt.src = titleArt;
+    const lockupTemplate = document.querySelector('#splash-title-lockup');
+    const brand = lobby.querySelector('.topbar .brand');
+    brand.append(lockupTemplate.content.cloneNode(true));
+    lockupTemplate.remove();
+    const lobbyParent = lobby.parentNode;
+    const afterLobby = lobby.nextSibling;
+    addSplashAttract(wall,splashArt,wall.querySelector('.cabinet-choice'));
+    if (splashArt) glass.style.backgroundImage = `url("${splashArt}")`;
+    lobby.querySelector('.top-actions').prepend(back);
+    const modes = {
+      kart: ['race-entry', '#race-screen', ['lobby','garage','pick'], 13.5, 47],
+      moto: ['moto-entry', '#moto-screen', ['garage','picker'], 32.6, 48.8],
+      fight: ['fight-entry', '#lobby', [], 49.9, 42.5],
+      airmail: ['parachute-entry', '#chute-screen', ['hangar','pick'], 68.4, 47.8]
+    };
+    let activeScreen, fromButton, utilityOpen = false;
+    const phaseObserver = new MutationObserver(() => {
+      if (activeScreen && activeScreen !== lobby && activeScreen.hidden) returnToRoom();
+      else syncMenu();
+    });
+    const rootObserver = new MutationObserver(() => {
+      if (activeScreen && !activeScreen.isConnected) returnToRoom();
+    });
+    rootObserver.observe(document.body,{childList:true});
+
+    function syncMenu() {
+      const mode = fromButton?.dataset.cabinet;
+      const onMenu = !!activeScreen && !activeScreen.hidden &&
+        (mode === 'fight' || modes[mode][2].includes(activeScreen.dataset.phase));
+      document.body.classList.toggle('cabinet-menu-active', onMenu);
+      activeScreen?.classList.toggle('cabinet-menu', onMenu);
+      back.hidden = mode !== 'fight' || !onMenu || !scrim.hidden;
+      if (crt.contains(lobby)) {
+        const viewingCRT = onMenu || !home.hidden;
+        crt.hidden = !viewingCRT;
+        room.hidden = !viewingCRT;
+        if (activeScreen === lobby) audio.scene(onMenu ? 'select' : 'silent');
+      }
+    }
+    function showRoom(focus) {
+      room.hidden = false;
+      lobby.inert = true;
+      document.body.classList.add('arcade-room-open');
+      audio.scene('room');
+      if (focus) (fromButton || room.querySelector('button')).focus({preventScroll:true});
+    }
+    function hideRoom() {
+      room.hidden = true;
+      lobby.inert = false;
+      document.body.classList.remove('arcade-room-open');
+    }
+    function returnToRoom() {
+      room.getAnimations().forEach(animation => animation.cancel());
+      home.inert = true;
+      home.hidden = true;
+      if (crt.contains(lobby)) {
+        lobbyParent.insertBefore(lobby, afterLobby?.parentNode === lobbyParent ? afterLobby : null);
+        lobby.style.removeProperty('visibility');
+        crt.hidden = true;
+        delete room.dataset.screenOpen;
+        wall.style.removeProperty('transform');
+        room.inert = false;
+      }
+      phaseObserver.disconnect();
+      activeScreen?.classList.remove('cabinet-menu');
+      activeScreen = undefined;
+      utilityOpen = false;
+      syncMenu();
+      showRoom(true);
+    }
+    back.addEventListener('click', returnToRoom);
+    home.querySelector('.splash-home-back').addEventListener('click', returnToRoom);
+    homeStart.addEventListener('click', showFighterSelect);
+    new MutationObserver(() => {
+      if (scrim.hidden && utilityOpen) returnToRoom();
+      else syncMenu();
+    }).observe(scrim,{attributes:true,attributeFilter:['hidden']});
+
+    function glassTransform() {
+      const photo = wall.getBoundingClientRect();
+      const attract = wall.querySelector('.splash-attract')?.getBoundingClientRect();
+      const target = glass.getBoundingClientRect();
+      if (!attract?.width || !target.width) return 'none';
+      const scaleX = target.width / attract.width;
+      const scaleY = target.height / attract.height;
+      const x = target.left - photo.left - (attract.left - photo.left) * scaleX;
+      const y = target.top - photo.top - (attract.top - photo.top) * scaleY;
+      return `translate(${x}px, ${y}px) scale(${scaleX}, ${scaleY})`;
+    }
+    function alignGlass() {
+      if (crt.hidden || !room.dataset.screenOpen) return;
+      wall.style.removeProperty('transform');
+      wall.style.transform = glassTransform();
+    }
+    new ResizeObserver(alignGlass).observe(glass);
+
+    function showFighterSelect() {
+      audio.cue('select');
+      home.inert = true;
+      home.hidden = true;
+      lobby.inert = false;
+      lobby.style.removeProperty('visibility');
+      activeScreen = lobby;
+      phaseObserver.observe(lobby,{attributes:true,attributeFilter:['hidden']});
+      syncMenu();
+      document.querySelector('#fight-title')?.focus({preventScroll:true});
+    }
+
+    async function openSplashCabinet() {
+      crt.dataset.measure = 'true';
+      crt.hidden = false;
+      // Decode the title art during the camera move so it is the first screen shown.
+      const homeReady = titleArt ? homeArt.decode().then(() => true, () => false) : Promise.resolve(false);
+      if (!reducedMotion.matches) {
+        const camera = wall.animate([
+          {transform:'none'},
+          {transform:glassTransform()}
+        ],{duration:890,easing:'cubic-bezier(.48,0,.16,1)',fill:'forwards'});
+        await camera.finished.catch(() => {});
+        camera.cancel();
+      }
+      wall.style.transform = glassTransform();
+      room.dataset.screenOpen = 'true';
+      room.inert = true;
+      document.body.classList.remove('arcade-room-open');
+      glass.prepend(lobby);
+      lobby.scrollTop = 0;
+      lobby.style.visibility = 'hidden';
+      const showHome = await homeReady;
+      delete crt.dataset.measure;
+      crt.focus({preventScroll:true});
+      if (showHome) home.hidden = false;
+      else lobby.style.removeProperty('visibility');
+      if (showHome) {
+        audio.scene('select');
+        home.inert = false;
+        homeStart.focus({preventScroll:true});
+      } else showFighterSelect();
+    }
+
+    room.addEventListener('click', async event => {
+      const button = event.target.closest('button');
+      if (!button || room.dataset.zooming) return;
+      fromButton = button;
+      roomStatus.hidden = true;
+      const utility = button.dataset.roomUtility;
+      if (utility) {
+        hideRoom();
+        utilityOpen = true;
+        document.getElementById(utility).click();
+        if (scrim.hidden) returnToRoom();
+        return;
+      }
+      const mode = button.dataset.cabinet;
+      const route = modes[mode];
+      if (!route) return;
+      const [entry, screen, , x, y] = route;
+      room.dataset.zooming = 'true';
+      let camera;
+      try {
+        if (mode === 'fight' && splashArt) {
+          audio.scene('silent');
+          audio.cue('zoom');
+          await openSplashCabinet();
+          return;
+        }
+        if (mode === 'kart') {
+          roomStatus.textContent = 'Opening Kart Racing…';
+          roomStatus.hidden = false;
+          const ready = await window.CupModeAssets?.prepare('race');
+          roomStatus.hidden = !!ready;
+          if (!ready) {
+            roomStatus.textContent = 'Kart Racing did not open. Tap its cabinet to try again.';
+            button.focus({preventScroll:true});
+            return;
+          }
+        }
+        audio.scene('silent');
+        audio.cue('zoom');
+        if (!reducedMotion.matches) {
+          const scale = 6;
+          camera = wall.animate([
+            {transform:'none'},
+            {transform:`translate(${50-x*scale}%, ${50-y*scale}%) scale(${scale})`}
+          ],{duration:680,easing:'cubic-bezier(.45,0,.20,1)',fill:'forwards'});
+          await camera.finished.catch(() => {});
+        }
+        lobby.inert = false;
+        document.getElementById(entry).click();
+        activeScreen = document.querySelector(screen);
+        if (!activeScreen) {
+          lobby.inert = true;
+          audio.scene('room');
+          return;
+        }
+        phaseObserver.observe(activeScreen,{attributes:true,attributeFilter:['data-phase','hidden']});
+        syncMenu();
+        if (!reducedMotion.matches) await fade(room,1,0,180);
+        if (!activeScreen) return;
+        hideRoom();
+        room.getAnimations().forEach(animation => animation.cancel());
+        // Existing mode menus manage focus themselves; the fight lobby already exists.
+        if (mode === 'fight') document.querySelector('#fight-title')?.focus({preventScroll:true});
+      } finally {
+        camera?.cancel();
+        delete room.dataset.zooming;
+      }
+    });
+    showRoom(false);
+    room.focus({preventScroll:true});
+  }
+
+  async function unlock(invitation, submitted=false) {
+    if (busy) return;
+    const suppliedGrant = invitationGrant(invitation);
+    if (suppliedGrant) {
+      pendingGrant = suppliedGrant;
+      saveSetting(pendingGrantKey,suppliedGrant);
+      requestFamilyPassword();
+      return;
+    }
+    let token = invitationKey(invitation);
+    if (!token) {
+      if (!submitted || !invitation.trim()) {
+        requestFamilyPassword(false, submitted);
+        return;
+      }
+      busy = true;
+      try {
+        // Keep older password-protected invitations valid while also allowing
+        // the current family password on an existing saved invitation screen.
+        if (grantPattern.test(pendingGrant)) token = await familyToken(invitation).catch(() => '');
+        if (!token) token = await unlockRootPassword(invitation);
+      } catch {
+        requestFamilyPassword(true);
+        return;
+      } finally {
+        busy = false;
+      }
+    }
+    if (/^https?:\/\//i.test(invitation.trim())) {
+      const link = new URL(invitation.trim());
+      if (link.origin === base.origin && (link.pathname === base.pathname || link.pathname === base.pathname + 'play.html')) {
+        requestedEntry = link.searchParams.get('m');
+      }
+    }
+    busy = true;
+    retryInvitation = '';
+    retry.hidden = true;
+    form.hidden = true;
+    input.value = '';
+    show('opening','Opening the arcade');
+    try {
+      if (!window.isSecureContext || !window.crypto || !crypto.subtle) throw new Error('security');
+      if (release.codec === 'gzip' && (typeof DecompressionStream !== 'function' || !Blob.prototype.stream)) throw new Error('version');
+      try { cache = await caches.open(cacheName); } catch {}
+      doorState('loading');
+      decryptionKey=await importInvitation(token);
+      gameHtml=await openPart(release,undefined,true);
+      downloadProgress(release.bytes);
+      keySaved=saveSetting(storageKey,token);
+      if(isHomeApp() && keySaved)clearHomeEnrollment();
+      if(isAppleBrowser())await issueHomeEnrollment(token);
+      pendingGrant='';
+      try{localStorage.removeItem(pendingGrantKey)}catch{}
+      prepareFamilySharing();
+      shellSetup=prepareOffline(cache).catch(()=>false);
+      installLoader();
+      window.__arcadeOfflineReady=await hasAll().catch(()=>false);
+      busy = false;
+      if (resumingDoorUpdate) await openArcade(true);
+      else await checkDoor();
+    } catch (error) {
+      busy = false;
+      const messages = {
+        invite:['Couldn’t unlock the game','Enter the family password and try again.'],
+        damage:['Download didn’t finish','Tap Retry download to get a fresh copy.'],
+        download:['Download interrupted','Check your connection, then tap Retry download.'],
+        security:['Open the game securely','Use the HTTPS game link in Safari.'],
+        version:['Browser update needed','Use a current browser or update iPadOS to open the game.']
+      };
+      const [title,detail]=messages[error.message]||['Couldn’t open the game','Reconnect and try again.'];
+      show('error',title,detail);
+      const canRetry = error.message === 'damage' || error.message === 'download';
+      retryInvitation = canRetry ? token : '';
+      retry.hidden = !canRetry;
+      form.hidden = canRetry;
+      (canRetry ? retry : input).focus({preventScroll:true});
+    }
+  }
+
+  checkUpdateButton?.addEventListener('click',()=>checkUpdate());
+  retry.addEventListener('click', () => { if (retryInvitation) unlock(retryInvitation); });
+  input.addEventListener('input',()=>input.removeAttribute('aria-invalid'));
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const value=input.value;
+    input.value='';
+    unlock(value,true);
+  });
+  const supplied = location.hash;
+  if (supplied || location.pathname === base.pathname + 'play.html') {
+    // Remove the credential from the visible URL before downloads or game scripts.
+    history.replaceState(history.state, '', base.pathname);
+  }
+  doorState('loading');
+  const knownInvitation=supplied || readSetting(storageKey);
+  if(knownInvitation)unlock(knownInvitation);
+  else if(isHomeApp()){
+    show('opening','Opening the arcade');
+    readHomeEnrollment().then(unlock);
+  }else unlock('');
+})();
