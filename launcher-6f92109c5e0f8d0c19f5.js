@@ -202,7 +202,7 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
 
 'use strict';
 (() => {
-  const release = {"id":"b6ec0621dfdfbf8dcb6e","builtAt":1796973688128,"shell":"shell-b6ec0621dfdfbf8dcb6e.html","payload":"cartridge-5f20f22a330183ebac5be553e1ed533532f507391fe90b01e8840d77ca14accd.bin","bytes":32488287,"digest":"5f20f22a330183ebac5be553e1ed533532f507391fe90b01e8840d77ca14accd","codec":"gzip","parts":[{"payload":"cartridge-13b3b428c16aeb27fe8f7465d062fc5938942cb0c84c6971626bf452bc25d5a2.bin","digest":"13b3b428c16aeb27fe8f7465d062fc5938942cb0c84c6971626bf452bc25d5a2","bytes":43326499},{"payload":"cartridge-51667c6f0d438099b96ae20058d95b1106c5ff3783017af97f27b339dc0fecdd.bin","digest":"51667c6f0d438099b96ae20058d95b1106c5ff3783017af97f27b339dc0fecdd","bytes":683174}],"passwordAccess":{"v":1,"iterations":600000,"salt":"_8642n2zkkG0rabdI2rFrg","box":"yryRAs3zzESOXocOEhSuEMfvF1SPqBL8AhoPNmU4vhjTeNNuLVsV83QMX9kVLkpvfCIK0yXs1O_BqNAQ"}};
+  const release = {"id":"6f92109c5e0f8d0c19f5","builtAt":1797247978388,"shell":"shell-6f92109c5e0f8d0c19f5.html","payload":"cartridge-718544cfb69776f3181c34cd643a099d983b54e9e71522ed025ffade91414a01.bin","bytes":47178635,"digest":"718544cfb69776f3181c34cd643a099d983b54e9e71522ed025ffade91414a01","codec":"gzip","parts":[{"payload":"cartridge-53393030c08b9fa3b6c9c300923769506f1ba882773b5d13bd85708f0e20ee12.bin","digest":"53393030c08b9fa3b6c9c300923769506f1ba882773b5d13bd85708f0e20ee12","bytes":43326505},{"payload":"cartridge-95ca705884ba36b3e9717b1106357b303a1ec930dc07fbb8a88f5c6b078f882a.bin","digest":"95ca705884ba36b3e9717b1106357b303a1ec930dc07fbb8a88f5c6b078f882a","bytes":3969541},{"payload":"cartridge-0c9e8fa0cb5270d7420f6bbc9c3cb490ebb82ad2548caed4c8366584037cd070.bin","digest":"0c9e8fa0cb5270d7420f6bbc9c3cb490ebb82ad2548caed4c8366584037cd070","bytes":14174124}],"passwordAccess":{"v":1,"iterations":600000,"salt":"_8642n2zkkG0rabdI2rFrg","box":"yryRAs3zzESOXocOEhSuEMfvF1SPqBL8AhoPNmU4vhjTeNNuLVsV83QMX9kVLkpvfCIK0yXs1O_BqNAQ"}};
   const base = new URL('./', location.href);
   const scopePrefix = 'private-arcade:' + base.pathname + ':';
   const cacheName = scopePrefix + 'release-' + release.id;
@@ -291,7 +291,7 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
   })();
   let busy = false;
   let retryInvitation = '';
-  let gameHtml = null;
+  let gameHtml = null, scenes;
   let requestedEntry = new URLSearchParams(location.search).get('m');
 
   function readSetting(name) {
@@ -553,33 +553,38 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
     storefront.dataset.state = state;
     doorStatus.textContent = state === 'loading' ? 'Loading…' : message;
     doorProgress.hidden = !['loading','installing'].includes(state);
-    door.hidden = !['enter','update','failed'].includes(state);
-    updateDoor.hidden = state !== 'update' && state !== 'failed';
+    door.hidden = !['enter','update','failed','unchecked','rechecking'].includes(state);
+    updateDoor.hidden = !['update','failed','unchecked'].includes(state);
+    updateDoor.firstElementChild.textContent = state === 'unchecked' ? 'CHECK AGAIN' : 'UPDATE GAME!';
   }
 
   async function checkDoor() {
     await openingFilm;
-    doorState('checking', 'Checking for updates…');
-    let installed, target, unavailable = false;
+    const checking = storefront.dataset.state === 'unchecked' ? 'rechecking' : 'checking';
+    doorState(checking, 'Checking for updates…');
+    let installed, target;
     if ('serviceWorker' in navigator) {
       try {
         const registration = await navigator.serviceWorker.getRegistration(base.href);
         installed = await identify(registration?.active, 'arcade-installation');
-      } catch { unavailable = true; }
+      } catch { /* The hosted check can still succeed without a local worker. */ }
     }
     if (navigator.onLine !== false) {
       try { target = await publishedRelease(); }
-      catch { unavailable = true; }
+      catch { /* Keep the installed game playable if the host cannot be reached. */ }
     }
+    if (storefront.dataset.state !== checking) return;
+    const checkedHost = Boolean(target);
     // A verified newer installation can also be opened entirely offline.
     if (installed?.builtAt > (target?.builtAt || 0)) target = installed;
     if (target && target.builtAt > release.builtAt && target.id !== release.id) {
       doorTarget = target;
       doorState('update', 'A new version is available.');
     } else {
-      const detail = navigator.onLine === false ? 'Offline · Saved edition'
-        : unavailable ? 'Update check unavailable · Current edition' : '';
-      doorState('enter', detail);
+      if (checkedHost) doorState('enter', '');
+      else doorState('unchecked', navigator.onLine === false
+        ? 'Offline. Your saved game is ready to play.'
+        : 'Couldn’t check for updates. You can still enter the arcade.');
     }
     if (document.activeElement === document.body) door.focus({preventScroll:true});
   }
@@ -612,9 +617,12 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
     door.focus({preventScroll:true});
   }
   door.addEventListener('click', () => {
-    if (gameHtml && ['enter','update','failed'].includes(storefront.dataset.state)) openArcade();
+    if (gameHtml && ['enter','update','failed','unchecked','rechecking'].includes(storefront.dataset.state)) openArcade();
   });
-  updateDoor.addEventListener('click', installDoorUpdate);
+  updateDoor.addEventListener('click', () => {
+    if (storefront.dataset.state === 'unchecked') checkDoor();
+    else installDoorUpdate();
+  });
   const phaseLabels = {
     invitation:'Family arcade',download:'Transfer',verify:'Integrity check',unlocking:'Private access',
     opening:'Arcade setup',preparing:'Offline setup',offline:'Saved on this device',ready:'Family arcade',error:'Try again'
@@ -801,15 +809,15 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
     return pack64(raw);
   }
   function requestFamilyPassword(retry=false, empty=false){
-    const detail=empty?'Type the family password, then tap Unlock game.':retry?'Check the password and try again.':'Enter the password once on this device.';
-    show('invitation',retry?'Try the family password again':empty?'Password needed':'Enter the family password',detail);
+    const detail=empty?'Type the family password, then tap Unlock arcade.':retry?'Check the password and try again.':'Use the family password the first time you play here.';
+    show('invitation',retry?'Try the family password again':empty?'Password needed':'Unlock the arcade',detail);
     form.hidden=false;
     input.type='password';
     form.querySelector('label').textContent='Family password';
-    input.placeholder='Family password';
+    input.placeholder='';
     input.value='';
     input.setAttribute('aria-invalid',String(retry||empty));
-    form.querySelector('button').textContent='Unlock game';
+    form.querySelector('button').textContent='Unlock arcade';
     input.focus({preventScroll:true});
   }
 
@@ -1000,39 +1008,44 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
       window.__arcadeOfflineReady=true;
     },true);
   }
-  function addSplashAttract(container, source, before = null) {
-    if (!source) return;
-    const display = document.createElement('div');
-    display.className = 'splash-attract';
-    display.setAttribute('aria-hidden','true');
-    const image = document.createElement('img');
-    image.alt = '';
-    image.src = source;
-    display.append(image);
-    container.insertBefore(display,before);
-    return image;
+  // Cabinet, glass and portrait placement in the painting's native pixel grid.
+  const cabinetBounds = {
+    kart: [59,354,277,526,125,461,136,96,29,369],
+    moto: [353,365,225,515,405,465,134,91,696,380],
+    fight: [583,236,284,644,648,383,155,146,353,251],
+    airmail: [878,355,230,525,921,461,143,104,179,934],
+    sirocco: [1126,354,273,526,1197,459,141,111,475,933]
+  };
+  function paintRoom(wall, scenes) {
+    const painting = wall.querySelector('.room-painting');
+    painting.src = scenes.room;
+    wall.style.setProperty('--room-image','url("'+scenes.room+'")');
+    for (const machine of wall.querySelectorAll('.arcade-cabinet,.cabinet-choice')) {
+      const key = machine.dataset.cabinet || machine.dataset.screen;
+      const [x,y,w,h,sx,sy,sw,sh,mx,my] = cabinetBounds[key];
+      const ratios = {
+        left:x/1448, top:y/1086, width:w/1448, height:h/1086,
+        focusX:((sx+sw/2-x)/w), focusY:((sy+sh/2-y)/h),
+        'mobile-left':mx/940, 'mobile-top':my/1500, 'mobile-w':w/940, 'mobile-h':h/1500,
+        'crop-x':x/(1448-w), 'crop-y':y/(1086-h), 'crop-w':1448/w, 'crop-h':1086/h
+      };
+      for (const [name,ratio] of Object.entries(ratios)) machine.style.setProperty('--'+name,ratio*100+'%');
+    
+    }
   }
 
   async function openArcade(fromBlack = false) {
     doorState('entering', '');
     audio.scene('silent');
     audio.cue('door');
-    // This asset is read from the authenticated cartridge, never from the public shell.
-    const splashArt = gameHtml.match(/<meta name="arcade-splash-attract" content="(data:image\/webp;base64,[A-Za-z0-9+/=]+)">/)?.[1];
     if (!requestedEntry && !reducedMotion.matches) {
       const room = entryShot.querySelector('.arcade-room');
-      const art = room.querySelector('img');
-      const attract = addSplashAttract(room,splashArt,room.querySelector('.arcade-cabinet'));
+      const images = [...room.querySelectorAll('img')];
       const available = await Promise.race([
-        Promise.all([art.decode(), attract?.decode()]).then(() => true, () => false),
+        Promise.all(images.map(image => image.decode())).then(() => true, () => false),
         delay(450)
       ]);
       if (available) {
-        const cabinets = [...room.querySelectorAll('.arcade-cabinet')];
-        for (let remaining = cabinets.length - 1; remaining > 0; remaining--) {
-          const next = Math.floor(Math.random() * (remaining + 1));
-          [cabinets[remaining], cabinets[next]] = [cabinets[next], cabinets[remaining]];
-        }
         entryShot.hidden = false;
         if (!fromBlack) entryShot.getBoundingClientRect();
         entryShot.classList.add('is-entering');
@@ -1040,19 +1053,14 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
         if (fromBlack) room.getBoundingClientRect();
         else await delay(400);
         room.classList.add('is-visible');
-        await delay(550);
-        for (const cabinet of cabinets) {
-          cabinet.classList.add('is-powered');
-          audio.cue('power');
-          await delay(140 + Math.random() * 170);
-        }
-        await delay(900);
+        audio.cue('power');
+        await delay(850);
       }
     }
-    await enter(splashArt);
+    await enter(scenes);
   }
 
-  async function enter(splashArt) {
+  async function enter(scenes) {
     if (gameHtml === null) return;
     const html = gameHtml;
     const cabinetUI = document.querySelector('#arcade-room-ui').content.cloneNode(true);
@@ -1079,7 +1087,7 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
     }
     if (!requestedEntry) {
       bindArcadeAudio();
-      installCabinetRoom(cabinetUI,splashArt);
+      installCabinetRoom(cabinetUI,scenes);
     }
     if (requestedEntry === '2' || requestedEntry === '3') {
       if(!(await window.CupModeAssets?.prepare('race')))return;
@@ -1096,7 +1104,7 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
     }
   }
 
-  function installCabinetRoom(ui, splashArt) {
+  function installCabinetRoom(ui, scenes) {
     document.body.append(ui);
     const room = document.querySelector('#cabinet-room');
     const roomStatus = room.querySelector('.cabinet-status');
@@ -1104,6 +1112,8 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
     const lobby = document.querySelector('#lobby');
     const scrim = document.querySelector('#scrim');
     const back = document.querySelector('.cabinet-room-return');
+    const flightScreen = document.querySelector('#sirocco-screen');
+    let flightHtml;
     const crt = document.querySelector('#splash-crt');
     const glass = crt.querySelector('.splash-crt-glass');
     const home = glass.querySelector('.splash-home');
@@ -1111,20 +1121,16 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
     const homeStart = home.querySelector('.splash-home-start');
     const titleArt = document.querySelector('meta[name="arcade-splash-title-art"]')?.content;
     if (titleArt) homeArt.src = titleArt;
-    const lockupTemplate = document.querySelector('#splash-title-lockup');
-    const brand = lobby.querySelector('.topbar .brand');
-    brand.append(lockupTemplate.content.cloneNode(true));
-    lockupTemplate.remove();
     const lobbyParent = lobby.parentNode;
     const afterLobby = lobby.nextSibling;
-    addSplashAttract(wall,splashArt,wall.querySelector('.cabinet-choice'));
-    if (splashArt) glass.style.backgroundImage = `url("${splashArt}")`;
+    paintRoom(wall, scenes);
     lobby.querySelector('.top-actions').prepend(back);
     const modes = {
-      kart: ['race-entry', '#race-screen', ['lobby','garage','pick'], 13.5, 47],
-      moto: ['moto-entry', '#moto-screen', ['garage','picker'], 32.6, 48.8],
-      fight: ['fight-entry', '#lobby', [], 49.9, 42.5],
-      airmail: ['parachute-entry', '#chute-screen', ['hangar','pick'], 68.4, 47.8]
+      kart: ['race-entry', '#race-screen', ['lobby','garage','pick']],
+      moto: ['moto-entry', '#moto-screen', ['garage','picker']],
+      fight: ['fight-entry', '#lobby', []],
+      airmail: ['parachute-entry', '#chute-screen', ['hangar','pick']],
+      sirocco: [null, '#sirocco-screen', []]
     };
     let activeScreen, fromButton, utilityOpen = false;
     const phaseObserver = new MutationObserver(() => {
@@ -1164,6 +1170,10 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
     }
     function returnToRoom() {
       room.getAnimations().forEach(animation => animation.cancel());
+      if (!flightScreen.hidden) {
+        flightScreen.hidden = true;
+        flightScreen.replaceChildren();
+      }
       home.inert = true;
       home.hidden = true;
       if (crt.contains(lobby)) {
@@ -1171,7 +1181,6 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
         lobby.style.removeProperty('visibility');
         crt.hidden = true;
         delete room.dataset.screenOpen;
-        wall.style.removeProperty('transform');
         room.inert = false;
       }
       phaseObserver.disconnect();
@@ -1189,23 +1198,27 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
       else syncMenu();
     }).observe(scrim,{attributes:true,attributeFilter:['hidden']});
 
-    function glassTransform() {
-      const photo = wall.getBoundingClientRect();
-      const attract = wall.querySelector('.splash-attract')?.getBoundingClientRect();
-      const target = glass.getBoundingClientRect();
-      if (!attract?.width || !target.width) return 'none';
-      const scaleX = target.width / attract.width;
-      const scaleY = target.height / attract.height;
-      const x = target.left - photo.left - (attract.left - photo.left) * scaleX;
-      const y = target.top - photo.top - (attract.top - photo.top) * scaleY;
-      return `translate(${x}px, ${y}px) scale(${scaleX}, ${scaleY})`;
+    // Move the entire painted room. The real menu stays at its native size below it.
+    async function approach(button) {
+      if (reducedMotion.matches) return;
+      const box = button.getBoundingClientRect();
+      const view = room.getBoundingClientRect();
+      const x = box.left + box.width * parseFloat(button.style.getPropertyValue('--focusX')) / 100;
+      const y = box.top + box.height * parseFloat(button.style.getPropertyValue('--focusY')) / 100;
+      const wallBox = wall.getBoundingClientRect();
+      const scale = Math.max(2.4, Math.min(4, .67 * view.width / box.width));
+      const dx = view.left + view.width / 2 - wallBox.left - (x - wallBox.left) * scale;
+      const dy = view.top + view.height / 2 - wallBox.top - (y - wallBox.top) * scale;
+      const camera = wall.animate([
+        {transform:'none', opacity:1},
+        {opacity:1, offset:.44},
+        {transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')', opacity:0}
+      ], {duration:570,easing:'cubic-bezier(.36,0,.3,1)',fill:'both'});
+      const dissolve = room.animate([{opacity:1},{opacity:0}],
+        {delay:435,duration:285,easing:'ease-in-out',fill:'both'});
+      try { await dissolve.finished.catch(() => {}); }
+      finally { camera.cancel(); dissolve.cancel(); }
     }
-    function alignGlass() {
-      if (crt.hidden || !room.dataset.screenOpen) return;
-      wall.style.removeProperty('transform');
-      wall.style.transform = glassTransform();
-    }
-    new ResizeObserver(alignGlass).observe(glass);
 
     function showFighterSelect() {
       audio.cue('select');
@@ -1219,31 +1232,50 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
       document.querySelector('#fight-title')?.focus({preventScroll:true});
     }
 
-    async function openSplashCabinet() {
+    function openFlightCabinet() {
+      const frame = document.createElement('iframe');
+      frame.title = 'Sirocco Run training flight';
+      frame.addEventListener('load', () => {
+        const exit = frame.contentDocument.getElementById('leaveArcade');
+        if (exit) {
+          const doc = frame.contentDocument;
+          doc.head.append(document.querySelector('#flight-menu-theme').content.cloneNode(true));
+          exit.hidden = false;
+          exit.textContent = '← Arcade';
+          exit.addEventListener('click', returnToRoom);
+          const leave = doc.createElement('button');
+          leave.type = 'button';
+          leave.disabled = !!room.dataset.zooming;
+          leave.id = 'flight-arcade-back';
+          leave.textContent = exit.textContent;
+          leave.addEventListener('click', returnToRoom);
+          doc.getElementById('hangar')?.prepend(leave);
+          frame.focus({preventScroll:true});
+        }
+      });
+      const ready = new Promise(resolve => frame.addEventListener('load',resolve,{once:true}));
+      frame.srcdoc = flightHtml;
+      flightScreen.replaceChildren(frame);
+      flightScreen.hidden = false;
+      return Promise.race([ready,delay(1500)]);
+    }
+
+    async function openSplashCabinet(button) {
       crt.dataset.measure = 'true';
       crt.hidden = false;
-      // Decode the title art during the camera move so it is the first screen shown.
-      const homeReady = titleArt ? homeArt.decode().then(() => true, () => false) : Promise.resolve(false);
-      if (!reducedMotion.matches) {
-        const camera = wall.animate([
-          {transform:'none'},
-          {transform:glassTransform()}
-        ],{duration:890,easing:'cubic-bezier(.48,0,.16,1)',fill:'forwards'});
-        await camera.finished.catch(() => {});
-        camera.cancel();
-      }
-      wall.style.transform = glassTransform();
+      const showHome = titleArt && await homeArt.decode().then(() => true, () => false);
       room.dataset.screenOpen = 'true';
       room.inert = true;
       document.body.classList.remove('arcade-room-open');
       glass.prepend(lobby);
       lobby.scrollTop = 0;
       lobby.style.visibility = 'hidden';
-      const showHome = await homeReady;
+
       delete crt.dataset.measure;
       crt.focus({preventScroll:true});
       if (showHome) home.hidden = false;
       else lobby.style.removeProperty('visibility');
+      await approach(button);
       if (showHome) {
         audio.scene('select');
         home.inert = false;
@@ -1254,8 +1286,9 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
     room.addEventListener('click', async event => {
       const button = event.target.closest('button');
       if (!button || room.dataset.zooming) return;
-      fromButton = button;
       roomStatus.hidden = true;
+      delete room.dataset.kartStatus;
+      fromButton = button;
       const utility = button.dataset.roomUtility;
       if (utility) {
         hideRoom();
@@ -1267,39 +1300,47 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
       const mode = button.dataset.cabinet;
       const route = modes[mode];
       if (!route) return;
-      const [entry, screen, , x, y] = route;
+      const [entry, screen] = route;
       room.dataset.zooming = 'true';
-      let camera;
+
       try {
-        if (mode === 'fight' && splashArt) {
+        if (mode === 'fight') {
+          room.dataset.arriving = mode;
           audio.scene('silent');
           audio.cue('zoom');
-          await openSplashCabinet();
+          await openSplashCabinet(button);
           return;
         }
         if (mode === 'kart') {
+          room.dataset.kartStatus = 'Opening…';
           roomStatus.textContent = 'Opening Kart Racing…';
           roomStatus.hidden = false;
-          const ready = await window.CupModeAssets?.prepare('race');
+          const ready = await Promise.resolve().then(() => window.CupModeAssets?.prepare('race')).catch(() => false);
+          delete room.dataset.kartStatus;
           roomStatus.hidden = !!ready;
           if (!ready) {
-            roomStatus.textContent = 'Kart Racing did not open. Tap its cabinet to try again.';
+            room.dataset.kartStatus = 'Try again';
+            roomStatus.textContent = 'Tap Kart Racing to try again.';
+            button.focus({preventScroll:true});
+            return;
+          }
+        }
+        if (mode === 'sirocco' && !flightHtml) {
+          const loaded = await window.__arcadePart(2, value => {
+            if (typeof value?.flightHtml !== 'string' || !value.flightHtml) throw Error('damage');
+            flightHtml = value.flightHtml;
+          }, 'Opening Sirocco Run');
+          if (!loaded) {
             button.focus({preventScroll:true});
             return;
           }
         }
         audio.scene('silent');
         audio.cue('zoom');
-        if (!reducedMotion.matches) {
-          const scale = 6;
-          camera = wall.animate([
-            {transform:'none'},
-            {transform:`translate(${50-x*scale}%, ${50-y*scale}%) scale(${scale})`}
-          ],{duration:680,easing:'cubic-bezier(.45,0,.20,1)',fill:'forwards'});
-          await camera.finished.catch(() => {});
-        }
+        room.dataset.arriving = mode;
         lobby.inert = false;
-        document.getElementById(entry).click();
+        if (mode === 'sirocco') await openFlightCabinet();
+        else document.getElementById(entry).click();
         activeScreen = document.querySelector(screen);
         if (!activeScreen) {
           lobby.inert = true;
@@ -1308,14 +1349,14 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
         }
         phaseObserver.observe(activeScreen,{attributes:true,attributeFilter:['data-phase','hidden']});
         syncMenu();
-        if (!reducedMotion.matches) await fade(room,1,0,180);
+        await approach(button);
         if (!activeScreen) return;
         hideRoom();
         room.getAnimations().forEach(animation => animation.cancel());
-        // Existing mode menus manage focus themselves; the fight lobby already exists.
-        if (mode === 'fight') document.querySelector('#fight-title')?.focus({preventScroll:true});
       } finally {
-        camera?.cancel();
+        delete room.dataset.arriving;
+        const flightBack = flightScreen.querySelector('iframe')?.contentDocument?.getElementById('flight-arcade-back');
+        if (flightBack) flightBack.disabled = false;
         delete room.dataset.zooming;
       }
     });
@@ -1370,6 +1411,12 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
       doorState('loading');
       decryptionKey=await importInvitation(token);
       gameHtml=await openPart(release,undefined,true);
+      // This asset is read from the authenticated cartridge, never from the public shell.
+      scenes = Object.fromEntries(Array.from(gameHtml.matchAll(
+        /<meta name="cabinet-([a-z]+)" content="(data:image\/webp;base64,[A-Za-z0-9+/=]+)">/g
+      ), match => [match[1],match[2]]));
+      if (!scenes.room) throw Error('damage');
+      paintRoom(entryShot.querySelector('.arcade-room'), scenes);
       downloadProgress(release.bytes);
       keySaved=saveSetting(storageKey,token);
       if(isHomeApp() && keySaved)clearHomeEnrollment();
