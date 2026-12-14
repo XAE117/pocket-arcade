@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#142238">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Uncle Benny’s Arcade">
-<meta name="private-arcade-build" content="6128f34db3b94f497b30">
-<meta name="private-arcade-build-time" content="1797242213655">
+<meta name="private-arcade-build" content="8409a906e6fc1390bc64">
+<meta name="private-arcade-build-time" content="1797242335447">
 <link rel="canonical" href="./">
 <link rel="manifest" href="./app.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -277,33 +277,6 @@ body.arcade-exterior-active{margin:0;padding:0;background:#101824}
   transition: opacity 480ms ease-in-out;
 }
 .arcade-room.is-visible { opacity: 1; }
-.arcade-cabinet .cabinet-monitor::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 50% 18%, #283240, #091220 75%);
-  opacity: .97;
-}
-.arcade-cabinet i {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  background: linear-gradient(transparent 45%, var(--phosphor) 51%, transparent 57%);
-}
-.arcade-cabinet.is-powered .cabinet-monitor::before { animation: arcade-screen-reveal 420ms ease-out both; }
-.arcade-cabinet.is-powered i { animation: arcade-screen-strike 250ms ease-out both; }
-@keyframes arcade-screen-reveal {
-  0%, 10% { opacity: .97; }
-  26% { opacity: .48; }
-  40% { opacity: .67; }
-  100% { opacity: 0; }
-}
-@keyframes arcade-screen-strike {
-  0% { opacity: 0; transform: translateY(-38%) scaleY(.35); }
-  22% { opacity: .66; }
-  100% { opacity: 0; transform: translateY(42%) scaleY(1); }
-}
-
 /* Use the same arcade controls from the first password prompt onwards. */
 body.arcade-needs-input main {border:2px solid #7394cc;box-shadow:0 0 0 4px #080c25,0 20px 65px #040719cc;max-height:calc(100dvh - 24px);overflow:auto}
 .arcade-needs-input main .panel {
@@ -818,17 +791,9 @@ body.cabinet-menu-active { background-color: #111215; }
   position:absolute;display:block;left:var(--left);top:var(--top);width:var(--width);height:var(--height);
   background:transparent;border:0;padding:0;margin:0;border-radius:4%;touch-action:manipulation;
 }
-.cabinet-monitor {
-  position:absolute;display:block;left:var(--x);top:var(--y);width:var(--w);height:var(--h);
-  border-radius:6% / 8%;overflow:hidden;pointer-events:none;background:#02050a;
-  box-shadow:0 0 1.1cqw #67cfff54;
-}
-.cabinet-monitor::after {content:"";position:absolute;inset:0;box-shadow:inset 0 0 .6cqw #0009;
-  background:linear-gradient(135deg,#d6f7ff21,transparent 38%);border-radius:inherit}
-:is(.cabinet-wall,.arcade-room) .cabinet-monitor img {display:block;width:100%;height:100%}
-.cabinet-choice:focus-visible {outline:3px solid #ffdc68;outline-offset:-3px}
-.cabinet-choice:is(:active,:focus-visible) .cabinet-monitor {box-shadow:0 0 2cqw #fff292;filter:brightness(1.2)}
-@media (hover:hover) { .cabinet-choice:hover .cabinet-monitor {box-shadow:0 0 1.8cqw #90eaff;filter:brightness(1.2)} }
+#cabinet-room .cabinet-choice:focus-visible {outline:3px solid #ffdc68;outline-offset:-3px}
+#cabinet-room[data-screen-open] .cabinet-wall {visibility:hidden}
+#cabinet-room[data-arriving] .cabinet-wall {visibility:visible}
 .cabinet-utilities {
   position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));
   display:flex;align-items:center;gap:10px
@@ -842,11 +807,11 @@ body.cabinet-menu-active { background-color: #111215; }
 #cabinet-room .cabinet-utilities button:is(:focus-visible,:active){color:#10223a;background:#ffe285}
 #cabinet-room[data-zooming] .cabinet-utilities {visibility:hidden}
 #cabinet-room[data-zooming] button {pointer-events:none}
-#cabinet-room[data-zooming] .cabinet-monitor {filter:none;box-shadow:none}
+
 #cabinet-room[data-zooming] .cabinet-choice {outline:0}
 #cabinet-room .cabinet-status {clip-path:inset(50%);pointer-events:none}
 #cabinet-room[data-kart-status] [data-cabinet=kart]::after {
-  content:attr(data-message);position:absolute;left:0;top:var(--y);width:100%;height:var(--h);
+  content:attr(data-message);position:absolute;left:0;bottom:10%;width:100%;min-height:44px;border-radius:6px;
   display:grid;place-items:center;color:#ffe08d;background:#041323ec;
   font:800 clamp(12px,1.7cqw,24px)/1 system-ui
 }
@@ -874,13 +839,9 @@ body.cabinet-menu-active { background-color: #111215; }
   #cabinet-room .cabinet-utilities button {pointer-events:auto}
 }
 #cabinet-room[data-arriving] {z-index:90000}
-body .cabinet-arrival {z-index:90001!important;transform-origin:0 0!important;pointer-events:none!important;overflow:hidden!important}
-/* WebKit otherwise pins these rows to the scaled viewport during the camera move. */
-#race-screen.cabinet-arrival .race-start,
-#chute-screen.cabinet-arrival .chute-launch {position:relative;bottom:auto}
 
 </style>
-<script defer src="./launcher-6128f34db3b94f497b30.js"></script>
+<script defer src="./launcher-8409a906e6fc1390bc64.js"></script>
 </head>
 <body class="arcade-exterior-active">
 <div id="arcade-studio-card" aria-hidden="true">
@@ -1377,17 +1338,9 @@ body.cabinet-menu-active { background-color: #111215; }
   position:absolute;display:block;left:var(--left);top:var(--top);width:var(--width);height:var(--height);
   background:transparent;border:0;padding:0;margin:0;border-radius:4%;touch-action:manipulation;
 }
-.cabinet-monitor {
-  position:absolute;display:block;left:var(--x);top:var(--y);width:var(--w);height:var(--h);
-  border-radius:6% / 8%;overflow:hidden;pointer-events:none;background:#02050a;
-  box-shadow:0 0 1.1cqw #67cfff54;
-}
-.cabinet-monitor::after {content:"";position:absolute;inset:0;box-shadow:inset 0 0 .6cqw #0009;
-  background:linear-gradient(135deg,#d6f7ff21,transparent 38%);border-radius:inherit}
-:is(.cabinet-wall,.arcade-room) .cabinet-monitor img {display:block;width:100%;height:100%}
-.cabinet-choice:focus-visible {outline:3px solid #ffdc68;outline-offset:-3px}
-.cabinet-choice:is(:active,:focus-visible) .cabinet-monitor {box-shadow:0 0 2cqw #fff292;filter:brightness(1.2)}
-@media (hover:hover) { .cabinet-choice:hover .cabinet-monitor {box-shadow:0 0 1.8cqw #90eaff;filter:brightness(1.2)} }
+#cabinet-room .cabinet-choice:focus-visible {outline:3px solid #ffdc68;outline-offset:-3px}
+#cabinet-room[data-screen-open] .cabinet-wall {visibility:hidden}
+#cabinet-room[data-arriving] .cabinet-wall {visibility:visible}
 .cabinet-utilities {
   position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));
   display:flex;align-items:center;gap:10px
@@ -1401,11 +1354,11 @@ body.cabinet-menu-active { background-color: #111215; }
 #cabinet-room .cabinet-utilities button:is(:focus-visible,:active){color:#10223a;background:#ffe285}
 #cabinet-room[data-zooming] .cabinet-utilities {visibility:hidden}
 #cabinet-room[data-zooming] button {pointer-events:none}
-#cabinet-room[data-zooming] .cabinet-monitor {filter:none;box-shadow:none}
+
 #cabinet-room[data-zooming] .cabinet-choice {outline:0}
 #cabinet-room .cabinet-status {clip-path:inset(50%);pointer-events:none}
 #cabinet-room[data-kart-status] [data-cabinet=kart]::after {
-  content:attr(data-message);position:absolute;left:0;top:var(--y);width:100%;height:var(--h);
+  content:attr(data-message);position:absolute;left:0;bottom:10%;width:100%;min-height:44px;border-radius:6px;
   display:grid;place-items:center;color:#ffe08d;background:#041323ec;
   font:800 clamp(12px,1.7cqw,24px)/1 system-ui
 }
@@ -1433,10 +1386,6 @@ body.cabinet-menu-active { background-color: #111215; }
   #cabinet-room .cabinet-utilities button {pointer-events:auto}
 }
 #cabinet-room[data-arriving] {z-index:90000}
-body .cabinet-arrival {z-index:90001!important;transform-origin:0 0!important;pointer-events:none!important;overflow:hidden!important}
-/* WebKit otherwise pins these rows to the scaled viewport during the camera move. */
-#race-screen.cabinet-arrival .race-start,
-#chute-screen.cabinet-arrival .chute-launch {position:relative;bottom:auto}
 </style>
   <template id="flight-menu-theme"><style>/* Cabinet-only controls for the embedded flight game. Keep its amber hangar. */
 #report {width:min(92vw,690px);background:linear-gradient(120deg,#33251cf7,#130f12f7);border:1px solid #cf9964;border-radius:13px;box-shadow:0 12px 42px #0009;padding:clamp(12px,3vmin,26px)}
@@ -1478,11 +1427,11 @@ body:not([data-phase=parked]) #flight-arcade-back,body:has(#overlay:not([hidden]
   <section id="cabinet-room" aria-label="Uncle Benny’s Arcade game selection" tabindex="-1">
     <div class="cabinet-wall">
       <img class="room-painting" width="1448" height="1086" alt="">
-      <button class="cabinet-choice" type="button" data-cabinet="kart" aria-label="Kart Racing"><span class="cabinet-monitor"><img alt=""></span></button>
-      <button class="cabinet-choice" type="button" data-cabinet="moto" aria-label="Moto Rally"><span class="cabinet-monitor"><img alt=""></span></button>
-      <button class="cabinet-choice" type="button" data-cabinet="fight" aria-label="Super Splash Bros &amp; Sisters"><span class="cabinet-monitor splash-attract"><img alt=""></span></button>
-      <button class="cabinet-choice" type="button" data-cabinet="airmail" aria-label="Parachute Plunge"><span class="cabinet-monitor"><img alt=""></span></button>
-      <button class="cabinet-choice" type="button" data-cabinet="sirocco" aria-label="Sirocco Run"><span class="cabinet-monitor"><img alt=""></span></button>
+      <button class="cabinet-choice" type="button" data-cabinet="kart" aria-label="Kart Racing"></button>
+      <button class="cabinet-choice" type="button" data-cabinet="moto" aria-label="Moto Rally"></button>
+      <button class="cabinet-choice" type="button" data-cabinet="fight" aria-label="Super Splash Bros &amp; Sisters"></button>
+      <button class="cabinet-choice" type="button" data-cabinet="airmail" aria-label="Parachute Plunge"></button>
+      <button class="cabinet-choice" type="button" data-cabinet="sirocco" aria-label="Sirocco Run"></button>
     </div>
     <nav class="cabinet-utilities" aria-label="Arcade options">
       <button type="button" data-room-utility="options" aria-label="Settings" title="Settings"><svg width="30" height="30" aria-hidden="true"><use href="#mark-options"/></svg></button>
@@ -1537,11 +1486,11 @@ body:not([data-phase=parked]) #flight-arcade-back,body:has(#overlay:not([hidden]
 <div id="arcade-entry-shot" aria-hidden="true" hidden>
   <div class="arcade-room">
       <img class="room-painting" width="1448" height="1086" alt="">
-      <div class="arcade-cabinet" data-screen="kart"><span class="cabinet-monitor"><img alt=""><i></i></span></div>
-      <div class="arcade-cabinet" data-screen="moto"><span class="cabinet-monitor"><img alt=""><i></i></span></div>
-      <div class="arcade-cabinet" data-screen="fight"><span class="cabinet-monitor splash-attract"><img alt=""><i></i></span></div>
-      <div class="arcade-cabinet" data-screen="airmail"><span class="cabinet-monitor"><img alt=""><i></i></span></div>
-      <div class="arcade-cabinet" data-screen="sirocco"><span class="cabinet-monitor"><img alt=""><i></i></span></div>
+      <div class="arcade-cabinet" data-screen="kart"></div>
+      <div class="arcade-cabinet" data-screen="moto"></div>
+      <div class="arcade-cabinet" data-screen="fight"></div>
+      <div class="arcade-cabinet" data-screen="airmail"></div>
+      <div class="arcade-cabinet" data-screen="sirocco"></div>
   </div>
 </div>
 
