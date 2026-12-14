@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#142238">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Uncle Benny’s Arcade">
-<meta name="private-arcade-build" content="0239f45211f8ced683fa">
-<meta name="private-arcade-build-time" content="1797235259152">
+<meta name="private-arcade-build" content="54dfbf4201c63566fc7d">
+<meta name="private-arcade-build-time" content="1797235893234">
 <link rel="canonical" href="./">
 <link rel="manifest" href="./app.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -331,6 +331,30 @@ body.arcade-exterior-active{margin:0;padding:0;background:#101824}
   100% { opacity: 0; transform: translateY(42%) scaleY(1); }
 }
 
+/* Use the same arcade controls from the first password prompt onwards. */
+body.arcade-needs-input main {border:2px solid #7394cc;box-shadow:0 0 0 4px #080c25,0 20px 65px #040719cc;max-height:calc(100dvh - 24px);overflow:auto}
+.arcade-needs-input main .panel {
+  background:linear-gradient(110deg,#24e7df 0 50%,#9678ff 50% 64%,#ff5897 64% 84%,#ffd54e 84%) top/100% 6px no-repeat,linear-gradient(140deg,#1c3059,#101734 65%);
+  color:#fef6db;border:0;gap:14px
+}
+.arcade-needs-input #phase-label {color:#80fff2}
+.arcade-needs-input #phase-label::before{background:#ffcf44}
+.arcade-needs-input main #status {color:#fff4d0;font-weight:900;letter-spacing:-.03em;font-size:clamp(26px,4vw,37px)}
+.arcade-needs-input main :is(#hint,.meter-value,label) {color:#d9e9ff}
+.arcade-needs-input main #unlock {gap:10px}
+.arcade-needs-input main #invite {background:#0a122e;color:#fff9e4;border:1px solid #809bce;font-size:18px}
+.arcade-needs-input main #invite::placeholder{color:#b5c9e1}
+.arcade-needs-input main #invite[aria-invalid=true] {border:2px solid #ff96ad}
+.arcade-needs-input main [data-phase=error] #hint {color:#ffc6ca}
+.arcade-needs-input main button {background:linear-gradient(#ffea84,#ffbc37);border:1px solid #fff2ab;color:#131735;box-shadow:inset 0 2px #ffffbd,0 3px #b45c19;width:100%;justify-self:stretch;min-height:48px}
+.arcade-needs-input main #check-update {background:#19294a;border-color:#627fae;color:white;box-shadow:none;min-height:44px}
+.arcade-needs-input main :focus-visible{outline:3px solid #73f7ed;outline-offset:2px}
+@media(max-height:480px) {
+  .arcade-needs-input main .panel{gap:9px;padding-block:18px}
+  .arcade-needs-input main #status{font-size:24px}
+  .arcade-needs-input main #hint{margin-top:4px}
+}
+
 #cabinet-room {
   position: fixed;
   inset: 0;
@@ -628,73 +652,6 @@ body.cabinet-menu-active { background-color: #111215; }
 @media (hover: hover) {
   .splash-home-controls button:hover { filter: brightness(1.12); }
 }
-.splash-title-lockup {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  isolation: isolate;
-  width: max-content;
-  text-align: center;
-  font: italic 1000 8cqw/.88 'Arial Black', 'Arial Rounded MT Bold', system-ui, sans-serif;
-  color: #fff6b0;
-  transform: rotate(-6deg);
-}
-.splash-title-lockup::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 5% -9% 2%;
-  border: .045em solid #c4fff2;
-  border-radius: 47% 57% 39% 48% / 57% 42% 61% 39%;
-  background: linear-gradient(160deg,#43ede4 0%,#157caf 44%,#073d69 68%,#07919d 100%);
-  box-shadow: inset 0 .05em .07em #d4fff7b0, 0 .065em 0 #0c4561, 0 .14em .14em #06334ca0;
-}
-.splash-title-lockup > * { display: block; }
-.splash-title-lockup > span {
-  position: relative;
-  z-index: 2;
-  letter-spacing: .13em;
-  font-size: .62em;
-  text-shadow: .045em .075em #06415e, 0 -.035em #fff;
-}
-.splash-title-lockup strong {
-  position: relative;
-  z-index: 1;
-  margin: .04em .045em .09em 0;
-  font-size: 2em;
-  letter-spacing: -.075em;
-  paint-order: stroke fill;
-  color: #ffd143;
-  -webkit-text-stroke: .012em #ffe69d;
-  background: linear-gradient(#fffcd2 4%,#ffe76b 35%,#ffc21a 57%,#ff8a42 94%);
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 .035em 0 #f98139) drop-shadow(.04em .055em 0 #073553);
-}
-.splash-title-lockup strong::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: -.005em;
-  width: .5em;
-  height: .07em;
-  border-radius: 80% 20% 80% 20%;
-  background: linear-gradient(90deg, #ff6f50, #ffab54);
-  box-shadow: .12em -.06em 0 -.019em #fff0b4;
-  transform: translateX(69%) rotate(-16deg);
-}
-.splash-title-lockup b {
-  padding: .33em .88em .32em;
-  color: #fffef0;
-  background: linear-gradient(#168bb5, #0a4875);
-  border-radius: 1em .45em 1em .45em;
-  border-top: 1px solid #a1fff1;
-  box-shadow: 0 .1em 0 #062f52;
-  font-size: .43em;
-  letter-spacing: .085em;
-}
-.brand .splash-title-lockup { display: none; }
 #splash-crt #lobby {
   --select-ink: #09183c;
   --select-blue: #164987;
@@ -727,13 +684,6 @@ body.cabinet-menu-active { background-color: #111215; }
   min-width: 0;
   padding: 3px 8px;
 }
-#splash-crt .topbar .brand img { display: none; }
-#splash-crt .topbar .brand .splash-title-lockup {
-  display: grid;
-  font-size: clamp(9px, 1.7cqw, 17px);
-}
-#splash-crt .topbar .brand .splash-title-lockup b { font-size: max(.43em, 6px); }
-
 #splash-crt #lobby .fighter-summary {
   min-height: clamp(53px, 7.5cqw, 82px);
   height: auto;
@@ -877,7 +827,6 @@ body.cabinet-menu-active { background-color: #111215; }
 @container (width <= 440px) {
   #splash-crt #lobby .topbar { padding-inline: 7px; }
   #splash-crt .topbar .brand { min-height: 44px; padding-inline: 3px; }
-  #splash-crt .topbar .brand .splash-title-lockup { font-size: 9px; }
   #splash-crt #lobby .top-actions :is(#sound, #options) { font-size: 0; gap: 0; }
   #splash-crt #lobby .top-actions :is(#sound, #options) svg { width: 18px; height: 18px; margin: 0; }
   #splash-crt #fight-title { font-size: clamp(19px, 6.25cqw, 27px); }
@@ -957,11 +906,224 @@ body.cabinet-menu-active { background-color: #111215; }
   }
 }
 @media (forced-colors: active) {
-  .splash-title-lockup strong { -webkit-text-fill-color: CanvasText; }
+}
+
+/* Cabinet marquees stay legible without mouse hover. */
+#cabinet-room .cabinet-choice {--lamp:#8abaff}
+#cabinet-room [data-cabinet=moto]{--lamp:#ff9c4d}
+#cabinet-room [data-cabinet=fight]{--lamp:#20f6ea}
+#cabinet-room [data-cabinet=airmail]{--lamp:#ff9cea}
+#cabinet-room [data-cabinet=sirocco]{--lamp:#ffd375}
+#cabinet-room .cabinet-choice span {
+  opacity:1;display:flex;align-items:center;justify-content:center;bottom:1.5%;
+  min-height:clamp(29px,4cqw,49px);width:14cqw;min-width:72%;max-width:95%;padding:.25em .2em;
+  white-space:pre-line;text-align:center;
+  font:italic 900 clamp(14px,2.3cqw,30px)/1 var(--display,Impact,sans-serif);
+  color:#fff7e2;letter-spacing:.02em;text-transform:uppercase;
+  background:linear-gradient(#273462f5,#080e29);border:1px solid var(--lamp);border-bottom:3px solid var(--lamp);
+  border-radius:6px;box-shadow:0 2px 12px #050510,0 0 10px color-mix(in srgb,var(--lamp) 40%,transparent);
+}
+#cabinet-room .cabinet-choice:is(:hover,:focus-visible,:active) span {background:var(--lamp);color:#070e24}
+.cabinet-utilities button,.splash-home-controls .splash-home-back {background:var(--ub-plastic);border-color:#819acd;box-shadow:var(--ub-depth)}
+#splash-crt #lobby .topbar .brand {grid-template-columns:minmax(0,1fr);padding:0;max-width:30%}
+#splash-crt #lobby .topbar .brand img.splash-wordmark{width:100%;max-width:clamp(140px,24cqw,242px)}
+#splash-crt #lobby .topbar{display:flex;justify-content:space-between;align-items:center}
+#splash-crt #lobby .fighter-summary{background:linear-gradient(117deg,#73f2ea 0 50%,#befff6 50.1% 51%,#0c2958 51.1% 52%,#fa6199 52.1% 53%,#172b62 53.1% 100%)}
+#splash-crt #lobby #fight-title{font:italic 900 clamp(23px,4.4cqw,55px)/1 var(--ub-type);letter-spacing:.01em}
+#splash-crt #lobby .matchbar .play-options button {min-height:44px}
+#splash-crt #lobby .matchbar .friendly-setup button {min-height:44px}
+#splash-crt #lobby .matchbar #start:not(.is-blocked) {color:#17132b;background:var(--ub-key);border:1px solid #fff2a4;box-shadow:inset 0 2px #fff8b5,0 3px #b55c1a}
+@media(max-width:620px){
+  #splash-crt #lobby .topbar .brand {max-width:34%;min-width:0}
+  #splash-crt #lobby .topbar .top-actions{flex:0 0 auto}
+  #splash-crt #lobby .fighter-summary .fighter-utilities{gap:4px}
+  #splash-crt #lobby #pair .lineup-slot.is-add{min-height:48px}
+  #splash-crt #lobby .matchbar .friendly-setup button{font-size:14px}
+  #splash-crt #lobby .matchbar .play-options button{padding-inline:4px}
+  #splash-crt #lobby .top-actions .cabinet-room-return {font-size:12px}
+  #splash-crt #lobby .fighter-summary .stage-ticket {max-width:115px}
+}
+/* The CRT supplies a second stylesheet after the game. Keep its small
+   landscape viewport on the same two-column grid as the cartridge. */
+@media (orientation:landscape) and (max-height:540px) and (min-width:600px) {
+  #splash-crt #lobby .selection {display:grid;grid-template-columns:minmax(246px,35%) minmax(0,1fr);grid-template-rows:auto 1fr;gap:4px 12px;padding:5px 14px}
+  #splash-crt #lobby #pair.lineup{grid-row:1/3;grid-template-columns:minmax(0,1fr);gap:4px;padding:3px}
+  #splash-crt #lobby .slot-select .slot-text strong{font-size:16px}
+  #splash-crt #lobby #cards {width:100%;padding:3px;gap:4px;grid-template-columns:repeat(4,minmax(0,1fr))}
+  #splash-crt #lobby #cards .card {height:clamp(62px,18dvh,92px)}
+  #splash-crt #lobby #cards .card-label {font-size:14px;padding:2px 4px}
+  #splash-crt #lobby #pair .lineup-slot.is-add {min-height:44px}
+  #splash-crt #lobby .matchbar {display:flex;flex-wrap:nowrap;gap:4px;padding:6px 12px 10px}
+  #splash-crt #lobby .matchbar .play-options{display:flex}
+}
+@media (orientation:portrait) and (max-width:620px){
+  #splash-crt #lobby #cards:not(.guests) .card{height:clamp(55px,calc(30dvh - 114px),117px)}
+  #splash-crt #lobby #cards .card-label {font-size:14px}
+  #splash-crt #lobby #pick-status {position:static;clip-path:none;width:auto;height:auto;display:block}
+}
+/* On portrait phones the illustrated wall and its five large game buttons share a single set of targets. */
+.cabinet-picks{display:contents}
+.cabinet-picks button .mode-art,.cabinet-picks .flight-emblem {display:none}
+@media (max-aspect-ratio:4/5) and (max-width:740px) {
+  #cabinet-room {
+    --room-h:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    --wall-h:min(75vw,calc(var(--room-h) * .405));
+    --rack: min(100vw,calc(var(--wall-h) * 1.333333));
+    background:linear-gradient(#080b18 24%,#132042 55%,#080e21);
+    padding-top:env(safe-area-inset-top)
+  }
+  #cabinet-room .cabinet-wall {width:var(--rack);height:var(--wall-h);align-self:start;aspect-ratio:auto}
+  #cabinet-room .cabinet-wall>img {height:100%}
+  #cabinet-room .cabinet-picks {
+    display:grid;gap:clamp(5px,1dvh,10px);height:calc(var(--room-h) - var(--wall-h) - 69px);
+    width:min(94vw,510px);margin-inline:calc((100% - min(94vw,510px))/2);
+    padding-block:5px;grid-template-rows:repeat(5,minmax(0,1fr))
+  }
+  #cabinet-room .cabinet-choice {
+    clip-path:none;position:static;display:flex;align-items:center;width:100%;height:100%;min-height:0;gap:8px;
+    border:1px solid color-mix(in srgb,var(--lamp) 61%,#203565);border-left:6px solid var(--lamp);
+    border-radius:9px;box-shadow:0 3px #050a1b,inset 0 2px #ffffff21;
+    background:linear-gradient(110deg,color-mix(in srgb,var(--lamp) 26%,#0b162e),#13224b 55%,#0f1a32);
+    padding-inline:6px 14px
+  }
+  #cabinet-room .cabinet-choice::before {
+    content:"";position:absolute;left:var(--cabinet-left);width:var(--cabinet-width);top:var(--cabinet-top);
+    bottom:19%;clip-path:var(--cabinet-shape)
+  }
+  #cabinet-room .cabinet-choice::after {content:"›";margin-left:auto;color:var(--lamp);font:900 32px/1 system-ui}
+  #cabinet-room .cabinet-choice:is(:active,:focus-visible) {outline:3px solid var(--lamp);outline-offset:0}
+  #cabinet-room .cabinet-choice span,#cabinet-room .cabinet-choice:is(:hover,:focus-visible,:active) span {
+    transform:none;position:static;flex:1 1 auto;min-width:0;max-width:none;width:auto;box-shadow:none;white-space:normal;
+    border:none;background:none;color:#fff9e8;font-size:clamp(19px,min(6.35vw,3.6dvh),32px);padding:0
+  }
+  #cabinet-room .cabinet-choice :is(.mode-art,.flight-emblem) {display:block;width:28%;height:86%;object-fit:contain;pointer-events:none}
+  #cabinet-room .cabinet-utilities {top:auto;bottom:max(10px,env(safe-area-inset-bottom));width:min(94vw,510px);right:auto}
+  #cabinet-room .cabinet-utilities button {flex:1}
+  #cabinet-room:is([data-zooming],[data-screen-open]) .cabinet-picks {visibility:hidden}
+}
+@media(min-width:600px) and (max-height:540px) {
+  #splash-crt #lobby .matchbar .friendly-setup button {padding-inline:4px;min-width:44px}
+  #splash-crt #lobby .matchbar .play-options button {padding-inline:6px}
+  #splash-crt #lobby #pair.lineup {max-height:calc(100dvh - 196px);overflow-y:auto}
+  #splash-crt #lobby #cards.guests .card-label{font-size:13px;line-height:1}
+}
+
+/* Five printed covers. The backing wall stays mounted for the cabinet camera. */
+#cabinet-room .paper-library[hidden],#cabinet-room[data-screen-open] .paper-library,
+#cabinet-room [data-library-view][hidden] {display:none}
+#cabinet-room .paper-library {
+  position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;justify-content:safe center;overflow:auto;
+  padding:max(10px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+  background:repeating-linear-gradient(0deg,transparent 0 3px,#0001 3px 4px),
+    radial-gradient(ellipse at 50% 38%,#154767,#07223a 57%,#041321);
+  color:#fff0ce;--space:clamp(6px,1vw,16px);
+  --shelf:min(96vw,calc((100dvh - 136px)*2.86),1680px);
+}
+.paper-masthead {
+  width:min(100%,var(--shelf));aspect-ratio:19;flex:none;
+  background:var(--paper-art) center top/130% 828% no-repeat;
+}
+.paper-invite {
+  display:flex;align-items:center;gap:.8em;margin:clamp(10px,2.7dvh,32px) auto;
+  transform:none;text-shadow:0 2px #061327;font:900 clamp(16px,2.6vmin,28px)/1.1 system-ui,sans-serif;
+  letter-spacing:.11em;text-transform:uppercase;color:#ffedcb
+}
+.paper-invite::before,.paper-invite::after {content:"★";color:#ffb533;font-size:.72em}
+#cabinet-room .paper-shelf {
+  flex:none;width:min(100%,var(--shelf));display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--space);
+}
+#cabinet-room .paper-shelf .cabinet-picks {display:contents}
+#cabinet-room .paper-shelf .cabinet-choice {
+  position:relative;inset:auto;display:block;clip-path:none;aspect-ratio:430/625;
+  width:100%;height:auto;min-width:0;min-height:0;align-self:center;
+  padding:0;border:0;border-radius:1px;outline:2px solid #ffe7bc;
+  background:var(--paper-art) var(--paper-x) 95.5% / 505.12% 115.84% no-repeat;
+  box-shadow:0 6px 0 #0005,0 10px 22px #0006;touch-action:manipulation;
+}
+#cabinet-room .paper-shelf .cabinet-choice::before,
+#cabinet-room .paper-shelf .cabinet-choice::after,
+#cabinet-room .paper-shelf .cabinet-choice svg {display:none}
+#cabinet-room .paper-shelf .cabinet-choice span {
+  position:absolute;inset:0;width:1px;height:1px;min-width:0;min-height:0;overflow:hidden;
+  clip-path:inset(50%);padding:0;border:0;transform:none
+}
+#cabinet-room .paper-shelf .cabinet-choice:focus-visible,
+#cabinet-room .paper-shelf .cabinet-choice:active {
+  outline:4px solid #ffca37;z-index:2;box-shadow:0 0 0 7px #061425,0 0 26px #ffb13488
+}
+@media (hover:hover) {
+  #cabinet-room .paper-shelf .cabinet-choice:hover{outline:4px solid #ffca37;z-index:1}
+}
+@media (prefers-reduced-motion:no-preference){
+  #cabinet-room .paper-shelf .cabinet-choice {transition:transform .15s ease}
+  #cabinet-room .paper-shelf .cabinet-choice:focus-visible{transform:translateY(-4px)}
+  #cabinet-room .paper-shelf .cabinet-choice:active{transform:scale(.97)}
+}
+#cabinet-room .paper-shelf .cabinet-utilities {
+  position:static;grid-column:1/-1;display:flex;justify-content:center;
+  margin-top:clamp(9px,3dvh,34px);gap:clamp(8px,1.5vw,20px);width:auto
+}
+#cabinet-room .paper-shelf .cabinet-utilities button {
+  background:#0b2943;border:1px solid #9fb4be;color:#ffefcf;
+  border-radius:5px;box-shadow:0 3px #020e1e;flex:0 1 160px;
+  font:800 clamp(15px,1.55vw,20px)/1.1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;padding-inline:6px
+}
+#cabinet-room .paper-shelf .cabinet-utilities button:is(:active,:hover,:focus-visible){
+  background:#ffcb43;color:#0b2235
+}
+/* The live region announces the result; the retry label belongs on the same tap target. */
+#cabinet-room .cabinet-status {clip-path:inset(50%);pointer-events:none}
+#cabinet-room .kart-progress {display:none}
+#cabinet-room[data-kart-status] .kart-progress {
+  display:grid;place-items:center;position:absolute;inset:0;z-index:2;
+  background:#091a31db;color:#ffdc74;font:800 clamp(14px,2vw,24px)/1.1 system-ui;
+  pointer-events:none
+}
+#cabinet-room[data-kart-status] {--kart-message:"Opening…"}
+#cabinet-room[data-kart-status="Try again"] {--kart-message:"Try again"}
+#cabinet-room .kart-progress::after {content:var(--kart-message)}
+@media (max-aspect-ratio:4/5) and (max-width:740px) {
+  #cabinet-room[data-kart-status] .cabinet-wall .kart-progress {position:static;background:none;flex:1}
+  #cabinet-room[data-kart-status] .cabinet-wall [data-cabinet=kart] span {display:none}
+}
+#cabinet-room .cabinet-choice[data-cabinet=fight] span {font-size:clamp(11px,1.83cqw,23px)}
+@media (max-aspect-ratio:4/5) and (max-width:740px) {
+  #cabinet-room .cabinet-choice[data-cabinet=fight] span {font-size:clamp(15px,4.6vw,24px)}
+  #cabinet-room>.cabinet-utilities {gap:5px}
+  #cabinet-room>.cabinet-utilities button {padding-inline:3px;font-size:13px}
+}
+@media (max-aspect-ratio:1/1) {
+  #cabinet-room .paper-library {--shelf:min(91vw,calc((100dvh - 118px)*.46));--space:clamp(9px,1.6dvh,18px)}
+  .paper-masthead {width:96%;background-size:170% 828%;aspect-ratio:14.52}
+  .paper-invite {margin:1.65dvh auto;font-size:clamp(15px,2.25dvh,24px)}
+  #cabinet-room .paper-shelf {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #cabinet-room .paper-shelf .cabinet-utilities {
+    grid-column:2;flex-direction:column;gap:clamp(6px,1.2dvh,14px);margin:0;
+  }
+  #cabinet-room .paper-shelf .cabinet-utilities button {flex:1 0 44px;max-height:72px;padding:0 4px;font-size:clamp(14px,1.95dvh,21px)}
+}
+@media (orientation:landscape) and (max-height:480px) {
+  #cabinet-room .paper-library {--shelf:min(95vw,calc((100dvh - 106px)*2.96));--space:7px}
+  .paper-invite {margin:7px auto;font-size:14px}
+  #cabinet-room .paper-shelf .cabinet-utilities {margin-top:4px}
+}
+
+#cabinet-room>.cabinet-utilities svg {display:none}
+#cabinet-room .paper-shelf .cabinet-utilities svg {color:#ffc043;flex:none}
+#cabinet-room .paper-shelf .cabinet-utilities button:is(:active,:hover,:focus-visible) svg {color:inherit}
+@media (orientation:portrait) and (max-height:730px) {
+  #cabinet-room .paper-shelf .cabinet-utilities svg {display:none}
+}
+@media (orientation:portrait) and (min-width:600px) {
+  #cabinet-room .paper-library {--shelf:min(93vw,calc((100dvh - 168px)*1.03))}
+  #cabinet-room .paper-shelf {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #cabinet-room .paper-shelf .cabinet-utilities {grid-column:3}
 }
 
 </style>
-<script defer src="./launcher-0239f45211f8ced683fa.js"></script>
+<script defer src="./launcher-54dfbf4201c63566fc7d.js"></script>
 </head>
 <body class="arcade-exterior-active">
 <div id="arcade-studio-card" aria-hidden="true">
@@ -1265,73 +1427,6 @@ body.cabinet-menu-active { background-color: #111215; }
 @media (hover: hover) {
   .splash-home-controls button:hover { filter: brightness(1.12); }
 }
-.splash-title-lockup {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  isolation: isolate;
-  width: max-content;
-  text-align: center;
-  font: italic 1000 8cqw/.88 'Arial Black', 'Arial Rounded MT Bold', system-ui, sans-serif;
-  color: #fff6b0;
-  transform: rotate(-6deg);
-}
-.splash-title-lockup::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 5% -9% 2%;
-  border: .045em solid #c4fff2;
-  border-radius: 47% 57% 39% 48% / 57% 42% 61% 39%;
-  background: linear-gradient(160deg,#43ede4 0%,#157caf 44%,#073d69 68%,#07919d 100%);
-  box-shadow: inset 0 .05em .07em #d4fff7b0, 0 .065em 0 #0c4561, 0 .14em .14em #06334ca0;
-}
-.splash-title-lockup > * { display: block; }
-.splash-title-lockup > span {
-  position: relative;
-  z-index: 2;
-  letter-spacing: .13em;
-  font-size: .62em;
-  text-shadow: .045em .075em #06415e, 0 -.035em #fff;
-}
-.splash-title-lockup strong {
-  position: relative;
-  z-index: 1;
-  margin: .04em .045em .09em 0;
-  font-size: 2em;
-  letter-spacing: -.075em;
-  paint-order: stroke fill;
-  color: #ffd143;
-  -webkit-text-stroke: .012em #ffe69d;
-  background: linear-gradient(#fffcd2 4%,#ffe76b 35%,#ffc21a 57%,#ff8a42 94%);
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 .035em 0 #f98139) drop-shadow(.04em .055em 0 #073553);
-}
-.splash-title-lockup strong::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: -.005em;
-  width: .5em;
-  height: .07em;
-  border-radius: 80% 20% 80% 20%;
-  background: linear-gradient(90deg, #ff6f50, #ffab54);
-  box-shadow: .12em -.06em 0 -.019em #fff0b4;
-  transform: translateX(69%) rotate(-16deg);
-}
-.splash-title-lockup b {
-  padding: .33em .88em .32em;
-  color: #fffef0;
-  background: linear-gradient(#168bb5, #0a4875);
-  border-radius: 1em .45em 1em .45em;
-  border-top: 1px solid #a1fff1;
-  box-shadow: 0 .1em 0 #062f52;
-  font-size: .43em;
-  letter-spacing: .085em;
-}
-.brand .splash-title-lockup { display: none; }
 #splash-crt #lobby {
   --select-ink: #09183c;
   --select-blue: #164987;
@@ -1364,13 +1459,6 @@ body.cabinet-menu-active { background-color: #111215; }
   min-width: 0;
   padding: 3px 8px;
 }
-#splash-crt .topbar .brand img { display: none; }
-#splash-crt .topbar .brand .splash-title-lockup {
-  display: grid;
-  font-size: clamp(9px, 1.7cqw, 17px);
-}
-#splash-crt .topbar .brand .splash-title-lockup b { font-size: max(.43em, 6px); }
-
 #splash-crt #lobby .fighter-summary {
   min-height: clamp(53px, 7.5cqw, 82px);
   height: auto;
@@ -1514,7 +1602,6 @@ body.cabinet-menu-active { background-color: #111215; }
 @container (width <= 440px) {
   #splash-crt #lobby .topbar { padding-inline: 7px; }
   #splash-crt .topbar .brand { min-height: 44px; padding-inline: 3px; }
-  #splash-crt .topbar .brand .splash-title-lockup { font-size: 9px; }
   #splash-crt #lobby .top-actions :is(#sound, #options) { font-size: 0; gap: 0; }
   #splash-crt #lobby .top-actions :is(#sound, #options) svg { width: 18px; height: 18px; margin: 0; }
   #splash-crt #fight-title { font-size: clamp(19px, 6.25cqw, 27px); }
@@ -1594,23 +1681,296 @@ body.cabinet-menu-active { background-color: #111215; }
   }
 }
 @media (forced-colors: active) {
-  .splash-title-lockup strong { -webkit-text-fill-color: CanvasText; }
+}
+
+/* Cabinet marquees stay legible without mouse hover. */
+#cabinet-room .cabinet-choice {--lamp:#8abaff}
+#cabinet-room [data-cabinet=moto]{--lamp:#ff9c4d}
+#cabinet-room [data-cabinet=fight]{--lamp:#20f6ea}
+#cabinet-room [data-cabinet=airmail]{--lamp:#ff9cea}
+#cabinet-room [data-cabinet=sirocco]{--lamp:#ffd375}
+#cabinet-room .cabinet-choice span {
+  opacity:1;display:flex;align-items:center;justify-content:center;bottom:1.5%;
+  min-height:clamp(29px,4cqw,49px);width:14cqw;min-width:72%;max-width:95%;padding:.25em .2em;
+  white-space:pre-line;text-align:center;
+  font:italic 900 clamp(14px,2.3cqw,30px)/1 var(--display,Impact,sans-serif);
+  color:#fff7e2;letter-spacing:.02em;text-transform:uppercase;
+  background:linear-gradient(#273462f5,#080e29);border:1px solid var(--lamp);border-bottom:3px solid var(--lamp);
+  border-radius:6px;box-shadow:0 2px 12px #050510,0 0 10px color-mix(in srgb,var(--lamp) 40%,transparent);
+}
+#cabinet-room .cabinet-choice:is(:hover,:focus-visible,:active) span {background:var(--lamp);color:#070e24}
+.cabinet-utilities button,.splash-home-controls .splash-home-back {background:var(--ub-plastic);border-color:#819acd;box-shadow:var(--ub-depth)}
+#splash-crt #lobby .topbar .brand {grid-template-columns:minmax(0,1fr);padding:0;max-width:30%}
+#splash-crt #lobby .topbar .brand img.splash-wordmark{width:100%;max-width:clamp(140px,24cqw,242px)}
+#splash-crt #lobby .topbar{display:flex;justify-content:space-between;align-items:center}
+#splash-crt #lobby .fighter-summary{background:linear-gradient(117deg,#73f2ea 0 50%,#befff6 50.1% 51%,#0c2958 51.1% 52%,#fa6199 52.1% 53%,#172b62 53.1% 100%)}
+#splash-crt #lobby #fight-title{font:italic 900 clamp(23px,4.4cqw,55px)/1 var(--ub-type);letter-spacing:.01em}
+#splash-crt #lobby .matchbar .play-options button {min-height:44px}
+#splash-crt #lobby .matchbar .friendly-setup button {min-height:44px}
+#splash-crt #lobby .matchbar #start:not(.is-blocked) {color:#17132b;background:var(--ub-key);border:1px solid #fff2a4;box-shadow:inset 0 2px #fff8b5,0 3px #b55c1a}
+@media(max-width:620px){
+  #splash-crt #lobby .topbar .brand {max-width:34%;min-width:0}
+  #splash-crt #lobby .topbar .top-actions{flex:0 0 auto}
+  #splash-crt #lobby .fighter-summary .fighter-utilities{gap:4px}
+  #splash-crt #lobby #pair .lineup-slot.is-add{min-height:48px}
+  #splash-crt #lobby .matchbar .friendly-setup button{font-size:14px}
+  #splash-crt #lobby .matchbar .play-options button{padding-inline:4px}
+  #splash-crt #lobby .top-actions .cabinet-room-return {font-size:12px}
+  #splash-crt #lobby .fighter-summary .stage-ticket {max-width:115px}
+}
+/* The CRT supplies a second stylesheet after the game. Keep its small
+   landscape viewport on the same two-column grid as the cartridge. */
+@media (orientation:landscape) and (max-height:540px) and (min-width:600px) {
+  #splash-crt #lobby .selection {display:grid;grid-template-columns:minmax(246px,35%) minmax(0,1fr);grid-template-rows:auto 1fr;gap:4px 12px;padding:5px 14px}
+  #splash-crt #lobby #pair.lineup{grid-row:1/3;grid-template-columns:minmax(0,1fr);gap:4px;padding:3px}
+  #splash-crt #lobby .slot-select .slot-text strong{font-size:16px}
+  #splash-crt #lobby #cards {width:100%;padding:3px;gap:4px;grid-template-columns:repeat(4,minmax(0,1fr))}
+  #splash-crt #lobby #cards .card {height:clamp(62px,18dvh,92px)}
+  #splash-crt #lobby #cards .card-label {font-size:14px;padding:2px 4px}
+  #splash-crt #lobby #pair .lineup-slot.is-add {min-height:44px}
+  #splash-crt #lobby .matchbar {display:flex;flex-wrap:nowrap;gap:4px;padding:6px 12px 10px}
+  #splash-crt #lobby .matchbar .play-options{display:flex}
+}
+@media (orientation:portrait) and (max-width:620px){
+  #splash-crt #lobby #cards:not(.guests) .card{height:clamp(55px,calc(30dvh - 114px),117px)}
+  #splash-crt #lobby #cards .card-label {font-size:14px}
+  #splash-crt #lobby #pick-status {position:static;clip-path:none;width:auto;height:auto;display:block}
+}
+/* On portrait phones the illustrated wall and its five large game buttons share a single set of targets. */
+.cabinet-picks{display:contents}
+.cabinet-picks button .mode-art,.cabinet-picks .flight-emblem {display:none}
+@media (max-aspect-ratio:4/5) and (max-width:740px) {
+  #cabinet-room {
+    --room-h:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    --wall-h:min(75vw,calc(var(--room-h) * .405));
+    --rack: min(100vw,calc(var(--wall-h) * 1.333333));
+    background:linear-gradient(#080b18 24%,#132042 55%,#080e21);
+    padding-top:env(safe-area-inset-top)
+  }
+  #cabinet-room .cabinet-wall {width:var(--rack);height:var(--wall-h);align-self:start;aspect-ratio:auto}
+  #cabinet-room .cabinet-wall>img {height:100%}
+  #cabinet-room .cabinet-picks {
+    display:grid;gap:clamp(5px,1dvh,10px);height:calc(var(--room-h) - var(--wall-h) - 69px);
+    width:min(94vw,510px);margin-inline:calc((100% - min(94vw,510px))/2);
+    padding-block:5px;grid-template-rows:repeat(5,minmax(0,1fr))
+  }
+  #cabinet-room .cabinet-choice {
+    clip-path:none;position:static;display:flex;align-items:center;width:100%;height:100%;min-height:0;gap:8px;
+    border:1px solid color-mix(in srgb,var(--lamp) 61%,#203565);border-left:6px solid var(--lamp);
+    border-radius:9px;box-shadow:0 3px #050a1b,inset 0 2px #ffffff21;
+    background:linear-gradient(110deg,color-mix(in srgb,var(--lamp) 26%,#0b162e),#13224b 55%,#0f1a32);
+    padding-inline:6px 14px
+  }
+  #cabinet-room .cabinet-choice::before {
+    content:"";position:absolute;left:var(--cabinet-left);width:var(--cabinet-width);top:var(--cabinet-top);
+    bottom:19%;clip-path:var(--cabinet-shape)
+  }
+  #cabinet-room .cabinet-choice::after {content:"›";margin-left:auto;color:var(--lamp);font:900 32px/1 system-ui}
+  #cabinet-room .cabinet-choice:is(:active,:focus-visible) {outline:3px solid var(--lamp);outline-offset:0}
+  #cabinet-room .cabinet-choice span,#cabinet-room .cabinet-choice:is(:hover,:focus-visible,:active) span {
+    transform:none;position:static;flex:1 1 auto;min-width:0;max-width:none;width:auto;box-shadow:none;white-space:normal;
+    border:none;background:none;color:#fff9e8;font-size:clamp(19px,min(6.35vw,3.6dvh),32px);padding:0
+  }
+  #cabinet-room .cabinet-choice :is(.mode-art,.flight-emblem) {display:block;width:28%;height:86%;object-fit:contain;pointer-events:none}
+  #cabinet-room .cabinet-utilities {top:auto;bottom:max(10px,env(safe-area-inset-bottom));width:min(94vw,510px);right:auto}
+  #cabinet-room .cabinet-utilities button {flex:1}
+  #cabinet-room:is([data-zooming],[data-screen-open]) .cabinet-picks {visibility:hidden}
+}
+@media(min-width:600px) and (max-height:540px) {
+  #splash-crt #lobby .matchbar .friendly-setup button {padding-inline:4px;min-width:44px}
+  #splash-crt #lobby .matchbar .play-options button {padding-inline:6px}
+  #splash-crt #lobby #pair.lineup {max-height:calc(100dvh - 196px);overflow-y:auto}
+  #splash-crt #lobby #cards.guests .card-label{font-size:13px;line-height:1}
+}
+
+/* Five printed covers. The backing wall stays mounted for the cabinet camera. */
+#cabinet-room .paper-library[hidden],#cabinet-room[data-screen-open] .paper-library,
+#cabinet-room [data-library-view][hidden] {display:none}
+#cabinet-room .paper-library {
+  position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;justify-content:safe center;overflow:auto;
+  padding:max(10px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+  background:repeating-linear-gradient(0deg,transparent 0 3px,#0001 3px 4px),
+    radial-gradient(ellipse at 50% 38%,#154767,#07223a 57%,#041321);
+  color:#fff0ce;--space:clamp(6px,1vw,16px);
+  --shelf:min(96vw,calc((100dvh - 136px)*2.86),1680px);
+}
+.paper-masthead {
+  width:min(100%,var(--shelf));aspect-ratio:19;flex:none;
+  background:var(--paper-art) center top/130% 828% no-repeat;
+}
+.paper-invite {
+  display:flex;align-items:center;gap:.8em;margin:clamp(10px,2.7dvh,32px) auto;
+  transform:none;text-shadow:0 2px #061327;font:900 clamp(16px,2.6vmin,28px)/1.1 system-ui,sans-serif;
+  letter-spacing:.11em;text-transform:uppercase;color:#ffedcb
+}
+.paper-invite::before,.paper-invite::after {content:"★";color:#ffb533;font-size:.72em}
+#cabinet-room .paper-shelf {
+  flex:none;width:min(100%,var(--shelf));display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--space);
+}
+#cabinet-room .paper-shelf .cabinet-picks {display:contents}
+#cabinet-room .paper-shelf .cabinet-choice {
+  position:relative;inset:auto;display:block;clip-path:none;aspect-ratio:430/625;
+  width:100%;height:auto;min-width:0;min-height:0;align-self:center;
+  padding:0;border:0;border-radius:1px;outline:2px solid #ffe7bc;
+  background:var(--paper-art) var(--paper-x) 95.5% / 505.12% 115.84% no-repeat;
+  box-shadow:0 6px 0 #0005,0 10px 22px #0006;touch-action:manipulation;
+}
+#cabinet-room .paper-shelf .cabinet-choice::before,
+#cabinet-room .paper-shelf .cabinet-choice::after,
+#cabinet-room .paper-shelf .cabinet-choice svg {display:none}
+#cabinet-room .paper-shelf .cabinet-choice span {
+  position:absolute;inset:0;width:1px;height:1px;min-width:0;min-height:0;overflow:hidden;
+  clip-path:inset(50%);padding:0;border:0;transform:none
+}
+#cabinet-room .paper-shelf .cabinet-choice:focus-visible,
+#cabinet-room .paper-shelf .cabinet-choice:active {
+  outline:4px solid #ffca37;z-index:2;box-shadow:0 0 0 7px #061425,0 0 26px #ffb13488
+}
+@media (hover:hover) {
+  #cabinet-room .paper-shelf .cabinet-choice:hover{outline:4px solid #ffca37;z-index:1}
+}
+@media (prefers-reduced-motion:no-preference){
+  #cabinet-room .paper-shelf .cabinet-choice {transition:transform .15s ease}
+  #cabinet-room .paper-shelf .cabinet-choice:focus-visible{transform:translateY(-4px)}
+  #cabinet-room .paper-shelf .cabinet-choice:active{transform:scale(.97)}
+}
+#cabinet-room .paper-shelf .cabinet-utilities {
+  position:static;grid-column:1/-1;display:flex;justify-content:center;
+  margin-top:clamp(9px,3dvh,34px);gap:clamp(8px,1.5vw,20px);width:auto
+}
+#cabinet-room .paper-shelf .cabinet-utilities button {
+  background:#0b2943;border:1px solid #9fb4be;color:#ffefcf;
+  border-radius:5px;box-shadow:0 3px #020e1e;flex:0 1 160px;
+  font:800 clamp(15px,1.55vw,20px)/1.1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;padding-inline:6px
+}
+#cabinet-room .paper-shelf .cabinet-utilities button:is(:active,:hover,:focus-visible){
+  background:#ffcb43;color:#0b2235
+}
+/* The live region announces the result; the retry label belongs on the same tap target. */
+#cabinet-room .cabinet-status {clip-path:inset(50%);pointer-events:none}
+#cabinet-room .kart-progress {display:none}
+#cabinet-room[data-kart-status] .kart-progress {
+  display:grid;place-items:center;position:absolute;inset:0;z-index:2;
+  background:#091a31db;color:#ffdc74;font:800 clamp(14px,2vw,24px)/1.1 system-ui;
+  pointer-events:none
+}
+#cabinet-room[data-kart-status] {--kart-message:"Opening…"}
+#cabinet-room[data-kart-status="Try again"] {--kart-message:"Try again"}
+#cabinet-room .kart-progress::after {content:var(--kart-message)}
+@media (max-aspect-ratio:4/5) and (max-width:740px) {
+  #cabinet-room[data-kart-status] .cabinet-wall .kart-progress {position:static;background:none;flex:1}
+  #cabinet-room[data-kart-status] .cabinet-wall [data-cabinet=kart] span {display:none}
+}
+#cabinet-room .cabinet-choice[data-cabinet=fight] span {font-size:clamp(11px,1.83cqw,23px)}
+@media (max-aspect-ratio:4/5) and (max-width:740px) {
+  #cabinet-room .cabinet-choice[data-cabinet=fight] span {font-size:clamp(15px,4.6vw,24px)}
+  #cabinet-room>.cabinet-utilities {gap:5px}
+  #cabinet-room>.cabinet-utilities button {padding-inline:3px;font-size:13px}
+}
+@media (max-aspect-ratio:1/1) {
+  #cabinet-room .paper-library {--shelf:min(91vw,calc((100dvh - 118px)*.46));--space:clamp(9px,1.6dvh,18px)}
+  .paper-masthead {width:96%;background-size:170% 828%;aspect-ratio:14.52}
+  .paper-invite {margin:1.65dvh auto;font-size:clamp(15px,2.25dvh,24px)}
+  #cabinet-room .paper-shelf {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #cabinet-room .paper-shelf .cabinet-utilities {
+    grid-column:2;flex-direction:column;gap:clamp(6px,1.2dvh,14px);margin:0;
+  }
+  #cabinet-room .paper-shelf .cabinet-utilities button {flex:1 0 44px;max-height:72px;padding:0 4px;font-size:clamp(14px,1.95dvh,21px)}
+}
+@media (orientation:landscape) and (max-height:480px) {
+  #cabinet-room .paper-library {--shelf:min(95vw,calc((100dvh - 106px)*2.96));--space:7px}
+  .paper-invite {margin:7px auto;font-size:14px}
+  #cabinet-room .paper-shelf .cabinet-utilities {margin-top:4px}
+}
+
+#cabinet-room>.cabinet-utilities svg {display:none}
+#cabinet-room .paper-shelf .cabinet-utilities svg {color:#ffc043;flex:none}
+#cabinet-room .paper-shelf .cabinet-utilities button:is(:active,:hover,:focus-visible) svg {color:inherit}
+@media (orientation:portrait) and (max-height:730px) {
+  #cabinet-room .paper-shelf .cabinet-utilities svg {display:none}
+}
+@media (orientation:portrait) and (min-width:600px) {
+  #cabinet-room .paper-library {--shelf:min(93vw,calc((100dvh - 168px)*1.03))}
+  #cabinet-room .paper-shelf {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #cabinet-room .paper-shelf .cabinet-utilities {grid-column:3}
 }
 </style>
+  <template id="flight-menu-theme"><style>/* Cabinet-only controls for the embedded flight game. Keep its amber hangar. */
+#report {width:min(92vw,690px);background:linear-gradient(120deg,#33251cf7,#130f12f7);border:1px solid #cf9964;border-radius:13px;box-shadow:0 12px 42px #0009;padding:clamp(12px,3vmin,26px)}
+#manifest {color:#ffd083;border-color:#a47c50;letter-spacing:.11em}
+#title {font-style:italic;text-transform:uppercase;font-weight:900;font-size:clamp(26px,5.1vmin,46px);color:#fff2cf}
+#detail {max-width:none;line-height:1.33;margin-bottom:15px}
+#options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#options button, #options #resume {width:100%;min-height:46px;border-radius:7px;clip-path:none;padding:7px 9px;line-height:1.1}
+#options #assist,#options #soundSwitch{order:-2;font-size:14px;color:#ffe6bd}
+#options #restart,#options #otherMission {order:-1}
+#options #leaveArcade {order:1}
+#options #flightBoard {order:2}
+#options #resume {order:3;grid-column:3;color:#241811;background:linear-gradient(#ffec9b,#ffb537);font-weight:850;box-shadow:0 3px #a96428}
+#options #assist[aria-pressed=true] {background:#8ef3db;color:#131b21}
+#report button:focus-visible,.crew-picker button:focus-visible {outline:3px solid #fffce4;outline-offset:1px}
+#report #helpAssist {color:#f3d9b5;line-height:1.3;margin-bottom:0}
+.crew-picker {border-radius:12px}
+.crew-picker .crew-card {border-radius:7px}
+.crew-picker footer button,.crew-picker .crew-close {min-height:44px}
+#flight-arcade-back {position:absolute;z-index:4;left:var(--side);top:max(12px,env(safe-area-inset-top));min-height:44px;
+  padding:7px 14px;border-radius:7px;background:#201912eb;color:#fff1d7;border:1px solid #e8bc76;font:bold 15px system-ui;cursor:pointer;pointer-events:auto}
+body:not([data-phase=parked]) #flight-arcade-back,body:has(#overlay:not([hidden])) #flight-arcade-back {display:none}
+@media(max-width:680px),(max-height:610px), (max-width:950px) and (max-height:700px) {
+  #flight-arcade-back{display:none}
+  #options {gap:6px}
+  #options button,#options #resume{font-size:13px;padding:5px}
+  #report{padding:12px}
+  #overlay {padding:8px}
+}
+@media(max-width:510px) {
+  #options {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #options #resume {grid-column:1/-1}
+}
+@media (min-width:511px) {
+  #options #leaveArcade {grid-column:1}
+  #options:has(#otherMission[hidden]):has(#restart[hidden]) #soundSwitch {grid-column:2/-1}
+}
+</style></template>
   <section id="cabinet-room" aria-label="Uncle Benny’s Arcade game selection" tabindex="-1">
     <div class="cabinet-wall">
       <img src="./storefront-1fe2adf9d8e00ba2243072796e51065699ac14374770ae02f8d214b925e572e3.webp" width="1448" height="1086" alt="">
       <div class="sirocco-face" aria-hidden="true"><img src="./storefront-a745db2d459cd4308b75862292c15c5a158d49d797573a1ed7da2dde6dd24e3a.webp" alt=""></div>
       <b class="sirocco-marquee" aria-hidden="true">SIROCCO RUN</b>
-      <button type="button" class="cabinet-choice" data-cabinet="kart"><span>Kart Racing</span></button>
-      <button type="button" class="cabinet-choice" data-cabinet="moto"><span>Moto Rally</span></button>
-      <button type="button" class="cabinet-choice" data-cabinet="fight"><span>Super Splash</span></button>
-      <button type="button" class="cabinet-choice" data-cabinet="airmail"><span>Parachute</span></button>
-      <button type="button" class="cabinet-choice" data-cabinet="sirocco"><span>Sirocco Run</span></button>
+      <div class="cabinet-picks">
+        <button type="button" class="cabinet-choice" data-cabinet="kart"><b class="kart-progress" aria-hidden="true"></b><span>Kart&#10;Racing</span></button>
+        <button type="button" class="cabinet-choice" data-cabinet="moto"><span>Moto&#10;Rally</span></button>
+        <button type="button" class="cabinet-choice" data-cabinet="fight" aria-label="Super Splash Bros &amp; Sisters"><span>Super Splash&#10;Bros &amp; Sisters</span></button>
+        <button type="button" class="cabinet-choice" data-cabinet="airmail"><span>Parachute&#10;Plunge</span></button>
+        <button type="button" class="cabinet-choice" data-cabinet="sirocco">
+          <svg class="flight-emblem" viewBox="0 0 220 108" aria-hidden="true">
+            <circle cx="122" cy="52" r="41" fill="#ff9249"/>
+            <path d="M82 39h80M80 51h85M81 64h81M87 77h72M95 87h55" stroke="#763550" stroke-width="4"/>
+            <path d="M25 71l43-15M12 87l60-21M44 90l33-13" stroke="#ffd780" stroke-width="3" stroke-linecap="round"/>
+            <g stroke="#160e28" stroke-width="4" stroke-linejoin="round">
+              <path d="M116 48L48 18l15 20 38 21-36 3-22-12 10 24 87-13 45-22-44-4z" fill="#e48a49"/>
+              <path d="M62 68l87-33q20-3 36 4l-51 26-73 10z" fill="#ffd27d"/>
+              <path d="M99 59l46 1-69 33-20 1z" fill="#fbaa52"/>
+              <path d="M123 42q7-21 30-16l13 9-28 9z" fill="#86ebf7"/>
+            </g>
+            <path d="M139 30l6 9M99 64l-28 24M109 65L86 85" stroke="#fff5ce" stroke-width="3"/>
+            <path d="M182 12l3 9 9 3-9 2-3 9-2-9-9-2 9-3zM193 62l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff4c7"/>
+          </svg>
+          <span>Sirocco&#10;Run</span>
+        </button>
+      </div>
+    </div>
+    <div class="paper-library" hidden>
+      <div class="paper-masthead" role="img" aria-label="Uncle Benny’s Arcade"></div>
+      <h1 class="paper-invite">Choose a game</h1>
+      <div class="paper-shelf"></div>
     </div>
     <nav class="cabinet-utilities" aria-label="Arcade options">
-      <button type="button" data-room-utility="options">Settings</button>
-      <button type="button" data-room-utility="help">How to play</button>
+      <button type="button" hidden data-library-view><svg width="22" height="22" aria-hidden="true"><use href="#mark-cabinet"/></svg><span>Cabinets</span></button>
+      <button type="button" data-room-utility="options"><svg width="22" height="22" aria-hidden="true"><use href="#mark-options"/></svg><span>Settings</span></button>
+      <button type="button" data-room-utility="help"><svg width="22" height="22" aria-hidden="true"><use href="#mark-help"/></svg><span>How to play</span></button>
     </nav>
     <p class="cabinet-status" role="status" hidden></p>
   </section>
@@ -1627,13 +1987,6 @@ body.cabinet-menu-active { background-color: #111215; }
       </section>
     </div>
   </section>
-  <template id="splash-title-lockup">
-    <div class="splash-title-lockup">
-      <span>SUPER</span>
-      <strong>SPLASH</strong>
-      <b>BROS. &amp; SISTERS</b>
-    </div>
-  </template>
 </template>
 <noscript><style>#arcade-studio-card{display:none}</style></noscript>
 <section id="storefront" data-state="loading" aria-label="Uncle Benny’s Arcade">
@@ -1680,7 +2033,7 @@ body.cabinet-menu-active { background-color: #111215; }
 
 <main data-phase="invitation" aria-labelledby="brand-title">
   <section class="brand-field" aria-labelledby="brand-title">
-    <h1 id="brand-title" class="sr-only">Super Splash Bros. &amp; Sisters</h1>
+    <h1 id="brand-title" class="sr-only">Uncle Benny’s Arcade</h1>
     <img class="launch-poster" src="./icon-512.png" alt="" width="512" height="512" fetchpriority="high">
     <div class="brand-lockup" aria-hidden="true"><div class="brand-name"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 630 288"><title>Uncle Benny’s Arcade</title><defs><linearGradient id="ss-arcade-foil" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fffbe5"/><stop offset=".53" stop-color="#ffec9e"/><stop offset=".54" stop-color="#ffcb5c"/><stop offset="1" stop-color="#ffa444"/></linearGradient><g id="ss-big"><g transform="translate(37 191) scale(0.19156 -0.18000)"><path transform="translate(0)" d="M22 155Q22 162 24 180L28 211Q29 218 33.5 222.0Q38 226 44 226H196Q202 226 205.5 222.0Q209 218 208 211L206 189Q204 173 210.0 163.0Q216 153 228 153Q241 153 250.0 164.0Q259 175 259 191Q259 206 244.5 222.0Q230 238 189 271Q149 304 123.0 329.5Q97 355 78.0 392.5Q59 430 59 478Q59 487 61 509Q72 598 135.0 653.0Q198 708 292 708Q378 708 427.5 662.0Q477 616 477 538Q477 529 475 509L472 487Q471 480 466.5 476.0Q462 472 456 472H305Q299 472 295.5 476.0Q292 480 293 487L296 513Q297 528 290.5 537.5Q284 547 272 547Q258 547 249.0 535.0Q240 523 240 503Q240 486 254.0 468.0Q268 450 306 418Q357 375 384.0 348.5Q411 322 426.5 290.5Q442 259 442 219Q442 211 440 191Q428 100 364.5 46.0Q301 -8 208 -8Q122 -8 72.0 36.5Q22 81 22 155Z"/><path transform="translate(467)" d="M496 512Q496 488 494 475Q486 411 456.5 362.0Q427 313 380.5 286.5Q334 260 278 260H223Q218 260 218 255L188 15Q187 8 182.5 4.0Q178 0 172 0H18Q12 0 8.5 4.0Q5 8 6 15L88 685Q89 692 93.5 696.0Q98 700 104 700H323Q403 700 449.5 648.5Q496 597 496 512ZM311 471Q312 477 312 488Q312 513 301.0 526.0Q290 539 271 539H257Q252 539 252 534L237 410Q235 405 241 405H254Q276 405 291.5 421.5Q307 438 311 471Z"/><path transform="translate(952)" d="M8 15 90 685Q91 692 95.5 696.0Q100 700 106 700H260Q266 700 269.5 696.0Q273 692 272 685L209 166Q207 161 213 161H403Q410 161 413.5 157.0Q417 153 416 146L400 15Q397 0 383 0H20Q14 0 10.5 4.0Q7 8 8 15Z"/><path transform="translate(1403)" d="M298 14 296 90Q297 92 295.0 93.5Q293 95 291 95H204Q199 95 197 90L178 14Q175 0 161 0H9Q-6 0 -2 16L218 687Q222 700 236 700H413Q427 700 428 687L483 16V14Q483 0 468 0H311Q297 0 298 14ZM241 239H288Q291 239 293 244L289 429Q289 433 286.5 432.5Q284 432 284 429L238 244Q236 239 241 239Z"/><path transform="translate(1936)" d="M22 155Q22 162 24 180L28 211Q29 218 33.5 222.0Q38 226 44 226H196Q202 226 205.5 222.0Q209 218 208 211L206 189Q204 173 210.0 163.0Q216 153 228 153Q241 153 250.0 164.0Q259 175 259 191Q259 206 244.5 222.0Q230 238 189 271Q149 304 123.0 329.5Q97 355 78.0 392.5Q59 430 59 478Q59 487 61 509Q72 598 135.0 653.0Q198 708 292 708Q378 708 427.5 662.0Q477 616 477 538Q477 529 475 509L472 487Q471 480 466.5 476.0Q462 472 456 472H305Q299 472 295.5 476.0Q292 480 293 487L296 513Q297 528 290.5 537.5Q284 547 272 547Q258 547 249.0 535.0Q240 523 240 503Q240 486 254.0 468.0Q268 450 306 418Q357 375 384.0 348.5Q411 322 426.5 290.5Q442 259 442 219Q442 211 440 191Q428 100 364.5 46.0Q301 -8 208 -8Q122 -8 72.0 36.5Q22 81 22 155Z"/><path transform="translate(2403)" d="M345 700H498Q505 700 508.5 696.0Q512 692 511 685L429 15Q428 8 423.5 4.0Q419 0 412 0H259Q252 0 248.5 4.0Q245 8 246 15L277 265Q277 270 273 270H226Q221 270 221 265L190 15Q189 8 184.5 4.0Q180 0 174 0H20Q14 0 10.5 4.0Q7 8 8 15L90 685Q91 692 95.5 696.0Q100 700 106 700H260Q266 700 269.5 696.0Q273 692 272 685L242 436Q240 431 246 431H293Q295 431 296.5 432.5Q298 434 298 436L329 685Q330 692 334.0 696.0Q338 700 345 700Z"/></g></g><g id="ss-top"><g transform="translate(62 62) scale(0.07146 -0.06000)"><path transform="translate(0)" d="M22 155Q22 162 24 180L28 211Q29 218 33.5 222.0Q38 226 44 226H196Q202 226 205.5 222.0Q209 218 208 211L206 189Q204 173 210.0 163.0Q216 153 228 153Q241 153 250.0 164.0Q259 175 259 191Q259 206 244.5 222.0Q230 238 189 271Q149 304 123.0 329.5Q97 355 78.0 392.5Q59 430 59 478Q59 487 61 509Q72 598 135.0 653.0Q198 708 292 708Q378 708 427.5 662.0Q477 616 477 538Q477 529 475 509L472 487Q471 480 466.5 476.0Q462 472 456 472H305Q299 472 295.5 476.0Q292 480 293 487L296 513Q297 528 290.5 537.5Q284 547 272 547Q258 547 249.0 535.0Q240 523 240 503Q240 486 254.0 468.0Q268 450 306 418Q357 375 384.0 348.5Q411 322 426.5 290.5Q442 259 442 219Q442 211 440 191Q428 100 364.5 46.0Q301 -8 208 -8Q122 -8 72.0 36.5Q22 81 22 155Z"/><path transform="translate(467)" d="M27 173Q27 184 29 208L88 685Q89 692 93.5 696.0Q98 700 104 700H258Q264 700 267.5 696.0Q271 692 270 685L210 190Q208 173 214.0 163.0Q220 153 233 153Q246 153 254.5 163.0Q263 173 265 190L326 685Q327 692 331.0 696.0Q335 700 342 700H495Q502 700 505.5 696.0Q509 692 508 685L449 208Q441 144 409.0 95.0Q377 46 326.0 19.0Q275 -8 213 -8Q127 -8 77.0 41.0Q27 90 27 173Z"/><path transform="translate(952)" d="M496 512Q496 488 494 475Q486 411 456.5 362.0Q427 313 380.5 286.5Q334 260 278 260H223Q218 260 218 255L188 15Q187 8 182.5 4.0Q178 0 172 0H18Q12 0 8.5 4.0Q5 8 6 15L88 685Q89 692 93.5 696.0Q98 700 104 700H323Q403 700 449.5 648.5Q496 597 496 512ZM311 471Q312 477 312 488Q312 513 301.0 526.0Q290 539 271 539H257Q252 539 252 534L237 410Q235 405 241 405H254Q276 405 291.5 421.5Q307 438 311 471Z"/><path transform="translate(1437)" d="M445 539H259Q254 539 254 534L242 436Q240 431 246 431H343Q350 431 353.5 427.0Q357 423 356 416L340 285Q337 270 323 270H226Q221 270 221 265L209 166Q207 161 213 161H399Q406 161 409.5 157.0Q413 153 412 146L396 15Q395 8 390.5 4.0Q386 0 379 0H20Q14 0 10.5 4.0Q7 8 8 15L90 685Q91 692 95.5 696.0Q100 700 106 700H465Q472 700 475.5 696.0Q479 692 478 685L462 554Q461 547 456.5 543.0Q452 539 445 539Z"/><path transform="translate(1886)" d="M257 13 228 265Q228 269 225 269Q221 269 221 264L190 15Q189 8 184.5 4.0Q180 0 174 0H20Q14 0 10.5 4.0Q7 8 8 15L90 685Q91 692 95.5 696.0Q100 700 106 700H325Q405 700 451.5 649.0Q498 598 498 514Q498 490 496 477Q489 422 465.0 378.5Q441 335 403 308Q398 305 400 301L443 17V13Q443 7 439.0 3.5Q435 0 429 0H271Q259 0 257 13ZM259 539Q254 539 254 534L239 417Q239 412 244 412H257Q281 412 297.5 433.0Q314 454 314 491Q314 514 303.0 526.5Q292 539 273 539Z"/></g></g><g id="ss-low"><g transform="translate(90 254) scale(0.07115 -0.07000)"><path transform="translate(0)" d="M225 0H20Q14 0 10.5 4.0Q7 8 8 15L90 685Q91 692 95.5 696.0Q100 700 106 700H282Q378 700 431.5 659.5Q485 619 485 537Q485 527 483 503Q471 410 410 365Q404 362 407 359Q461 313 461 230Q461 221 459 201Q448 104 382.5 52.0Q317 0 225 0ZM254 534 241 432Q241 427 245 427H251Q294 427 302 483L303 496Q303 539 265 539H259Q254 539 254 534ZM281 242Q281 265 272.0 279.0Q263 293 247 293H229Q224 293 224 288L209 166Q207 161 213 161H230Q252 161 266.5 182.0Q281 203 281 242Z"/><path transform="translate(487)" d="M257 13 228 265Q228 269 225 269Q221 269 221 264L190 15Q189 8 184.5 4.0Q180 0 174 0H20Q14 0 10.5 4.0Q7 8 8 15L90 685Q91 692 95.5 696.0Q100 700 106 700H325Q405 700 451.5 649.0Q498 598 498 514Q498 490 496 477Q489 422 465.0 378.5Q441 335 403 308Q398 305 400 301L443 17V13Q443 7 439.0 3.5Q435 0 429 0H271Q259 0 257 13ZM259 539Q254 539 254 534L239 417Q239 412 244 412H257Q281 412 297.5 433.0Q314 454 314 491Q314 514 303.0 526.5Q292 539 273 539Z"/><path transform="translate(980)" d="M23 172Q23 182 25 206L61 494Q73 592 138.5 650.0Q204 708 302 708Q390 708 441.5 659.5Q493 611 493 528Q493 518 491 494L456 206Q444 108 378.0 50.0Q312 -8 214 -8Q125 -8 74.0 40.5Q23 89 23 172ZM273 198 310 502Q312 523 305.0 535.0Q298 547 283 547Q267 547 256.5 535.0Q246 523 244 502L207 198Q206 194 206 187Q206 171 213.5 162.0Q221 153 234 153Q249 153 259.5 165.0Q270 177 273 198Z"/><path transform="translate(1467)" d="M22 155Q22 162 24 180L28 211Q29 218 33.5 222.0Q38 226 44 226H196Q202 226 205.5 222.0Q209 218 208 211L206 189Q204 173 210.0 163.0Q216 153 228 153Q241 153 250.0 164.0Q259 175 259 191Q259 206 244.5 222.0Q230 238 189 271Q149 304 123.0 329.5Q97 355 78.0 392.5Q59 430 59 478Q59 487 61 509Q72 598 135.0 653.0Q198 708 292 708Q378 708 427.5 662.0Q477 616 477 538Q477 529 475 509L472 487Q471 480 466.5 476.0Q462 472 456 472H305Q299 472 295.5 476.0Q292 480 293 487L296 513Q297 528 290.5 537.5Q284 547 272 547Q258 547 249.0 535.0Q240 523 240 503Q240 486 254.0 468.0Q268 450 306 418Q357 375 384.0 348.5Q411 322 426.5 290.5Q442 259 442 219Q442 211 440 191Q428 100 364.5 46.0Q301 -8 208 -8Q122 -8 72.0 36.5Q22 81 22 155Z"/><path transform="translate(1934)" d="M18 72Q18 119 48.0 149.5Q78 180 122 180Q158 180 180.0 158.0Q202 136 202 101Q202 55 172.0 23.5Q142 -8 99 -8Q62 -8 40.0 14.5Q18 37 18 72Z"/><path transform="translate(2403)" d="M581 10Q581 6 577.0 3.0Q573 0 567 0H402Q391 0 385 9L373 26Q371 29 366 27Q291 -10 203 -10Q116 -10 67.0 29.0Q18 68 18 144Q18 154 20 176Q28 238 57.5 281.5Q87 325 134 358Q139 361 136 365Q109 407 99.0 433.5Q89 460 89 485Q89 493 91 511Q101 599 164.0 653.5Q227 708 319 708Q406 708 459.0 660.0Q512 612 512 533Q512 460 477.0 410.5Q442 361 382 320Q378 317 379 314L382 311L411 266Q415 263 418 266Q455 308 470 336Q474 346 482 346Q485 346 490 343L595 277Q602 272 602 266Q602 262 599 257Q558 190 507 133Q505 131 506 126L578 18Q581 14 581 10ZM271 494Q271 486 274.5 477.5Q278 469 287 453Q290 449 294 452Q328 481 328 508Q328 522 321.5 530.0Q315 538 304 538Q289 538 280.0 525.0Q271 512 271 494ZM273 155Q280 157 276 162L270 170Q248 202 230 225Q229 230 224 225Q205 208 205 188Q205 173 214.0 161.0Q223 149 243 149L252 150Q259 151 273 155Z"/><path transform="translate(3257)" d="M22 155Q22 162 24 180L28 211Q29 218 33.5 222.0Q38 226 44 226H196Q202 226 205.5 222.0Q209 218 208 211L206 189Q204 173 210.0 163.0Q216 153 228 153Q241 153 250.0 164.0Q259 175 259 191Q259 206 244.5 222.0Q230 238 189 271Q149 304 123.0 329.5Q97 355 78.0 392.5Q59 430 59 478Q59 487 61 509Q72 598 135.0 653.0Q198 708 292 708Q378 708 427.5 662.0Q477 616 477 538Q477 529 475 509L472 487Q471 480 466.5 476.0Q462 472 456 472H305Q299 472 295.5 476.0Q292 480 293 487L296 513Q297 528 290.5 537.5Q284 547 272 547Q258 547 249.0 535.0Q240 523 240 503Q240 486 254.0 468.0Q268 450 306 418Q357 375 384.0 348.5Q411 322 426.5 290.5Q442 259 442 219Q442 211 440 191Q428 100 364.5 46.0Q301 -8 208 -8Q122 -8 72.0 36.5Q22 81 22 155Z"/><path transform="translate(3724)" d="M8 15 90 685Q91 692 95.5 696.0Q100 700 106 700H260Q266 700 269.5 696.0Q273 692 272 685L190 15Q189 8 184.5 4.0Q180 0 174 0H20Q14 0 10.5 4.0Q7 8 8 15Z"/><path transform="translate(3975)" d="M22 155Q22 162 24 180L28 211Q29 218 33.5 222.0Q38 226 44 226H196Q202 226 205.5 222.0Q209 218 208 211L206 189Q204 173 210.0 163.0Q216 153 228 153Q241 153 250.0 164.0Q259 175 259 191Q259 206 244.5 222.0Q230 238 189 271Q149 304 123.0 329.5Q97 355 78.0 392.5Q59 430 59 478Q59 487 61 509Q72 598 135.0 653.0Q198 708 292 708Q378 708 427.5 662.0Q477 616 477 538Q477 529 475 509L472 487Q471 480 466.5 476.0Q462 472 456 472H305Q299 472 295.5 476.0Q292 480 293 487L296 513Q297 528 290.5 537.5Q284 547 272 547Q258 547 249.0 535.0Q240 523 240 503Q240 486 254.0 468.0Q268 450 306 418Q357 375 384.0 348.5Q411 322 426.5 290.5Q442 259 442 219Q442 211 440 191Q428 100 364.5 46.0Q301 -8 208 -8Q122 -8 72.0 36.5Q22 81 22 155Z"/><path transform="translate(4442)" d="M531 685 515 554Q514 547 510.0 543.0Q506 539 499 539H383Q378 539 378 534L314 15Q313 8 309.0 4.0Q305 0 298 0H145Q138 0 134.5 4.0Q131 8 132 15L196 534Q196 539 191 539H79Q72 539 68.5 543.0Q65 547 66 554L82 685Q83 692 87.5 696.0Q92 700 99 700H519Q525 700 528.5 696.0Q532 692 531 685Z"/><path transform="translate(4944)" d="M445 539H259Q254 539 254 534L242 436Q240 431 246 431H343Q350 431 353.5 427.0Q357 423 356 416L340 285Q337 270 323 270H226Q221 270 221 265L209 166Q207 161 213 161H399Q406 161 409.5 157.0Q413 153 412 146L396 15Q395 8 390.5 4.0Q386 0 379 0H20Q14 0 10.5 4.0Q7 8 8 15L90 685Q91 692 95.5 696.0Q100 700 106 700H465Q472 700 475.5 696.0Q479 692 478 685L462 554Q461 547 456.5 543.0Q452 539 445 539Z"/><path transform="translate(5393)" d="M257 13 228 265Q228 269 225 269Q221 269 221 264L190 15Q189 8 184.5 4.0Q180 0 174 0H20Q14 0 10.5 4.0Q7 8 8 15L90 685Q91 692 95.5 696.0Q100 700 106 700H325Q405 700 451.5 649.0Q498 598 498 514Q498 490 496 477Q489 422 465.0 378.5Q441 335 403 308Q398 305 400 301L443 17V13Q443 7 439.0 3.5Q435 0 429 0H271Q259 0 257 13ZM259 539Q254 539 254 534L239 417Q239 412 244 412H257Q281 412 297.5 433.0Q314 454 314 491Q314 514 303.0 526.5Q292 539 273 539Z"/><path transform="translate(5886)" d="M22 155Q22 162 24 180L28 211Q29 218 33.5 222.0Q38 226 44 226H196Q202 226 205.5 222.0Q209 218 208 211L206 189Q204 173 210.0 163.0Q216 153 228 153Q241 153 250.0 164.0Q259 175 259 191Q259 206 244.5 222.0Q230 238 189 271Q149 304 123.0 329.5Q97 355 78.0 392.5Q59 430 59 478Q59 487 61 509Q72 598 135.0 653.0Q198 708 292 708Q378 708 427.5 662.0Q477 616 477 538Q477 529 475 509L472 487Q471 480 466.5 476.0Q462 472 456 472H305Q299 472 295.5 476.0Q292 480 293 487L296 513Q297 528 290.5 537.5Q284 547 272 547Q258 547 249.0 535.0Q240 523 240 503Q240 486 254.0 468.0Q268 450 306 418Q357 375 384.0 348.5Q411 322 426.5 290.5Q442 259 442 219Q442 211 440 191Q428 100 364.5 46.0Q301 -8 208 -8Q122 -8 72.0 36.5Q22 81 22 155Z"/></g></g></defs><g transform="rotate(-4 312 143)"><path fill="#15203d" d="M21 162 42 81l33-7 8-53 211-5-12 39 322-5-27 110 26-4-18 36-22 5-21 60L72 274l17-58-67 3 7-21-23 4 18-39z"/><path fill="#23ddd1" d="m243 34 130-4-6 7-127 9zm-4 16 205-9-8 9-198 7zM64 246l-39 7 7-10 34-4z"/><use xlink:href="#ss-top" fill="#6eeee0"/><use xlink:href="#ss-big" transform="translate(3 8)" fill="#0b112c" stroke="#0b112c" stroke-width="4" stroke-linejoin="round"/><use xlink:href="#ss-big" transform="translate(1 4)" fill="#eb654d"/><use xlink:href="#ss-big" fill="url(#ss-arcade-foil)"/><use xlink:href="#ss-low" transform="translate(2 4)" fill="#327d98"/><use xlink:href="#ss-low" fill="#fff8df"/><path fill="#ff9062" d="m518 263 51-5-5 6-73 8z"/></g></svg></div></div>
   </section>
@@ -1696,8 +2049,8 @@ body.cabinet-menu-active { background-color: #111215; }
     </div>
     <form id="unlock" novalidate hidden>
       <label for="invite">Family password</label>
-      <input id="invite" type="password" placeholder="Family password" aria-describedby="hint" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" required>
-      <button type="submit">Unlock game</button>
+      <input id="invite" type="password" placeholder="" aria-describedby="hint" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" required>
+      <button type="submit">Unlock arcade</button>
     </form>
     <button id="retry" type="button" hidden>Retry download</button>
     <button id="check-update" type="button">Check for updates</button>
