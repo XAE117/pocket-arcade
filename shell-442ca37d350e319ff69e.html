@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#142238">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Uncle Benny’s Arcade">
-<meta name="private-arcade-build" content="61c6f034244a777efe38">
-<meta name="private-arcade-build-time" content="1797314263566">
+<meta name="private-arcade-build" content="442ca37d350e319ff69e">
+<meta name="private-arcade-build-time" content="1797331055102">
 <link rel="canonical" href="./">
 <link rel="manifest" href="./app.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -263,16 +263,13 @@ body.arcade-exterior-active{margin:0;padding:0;background:#101824}
   z-index: 2;
   display: grid;
   place-items: center;
-  background: #000;
+  background: #080a12;
+  overflow: hidden;
   opacity: 0;
   transition: opacity 340ms ease-in-out;
 }
 #arcade-entry-shot.is-entering { opacity: 1; }
 .arcade-room {
-  position: relative;
-  width: min(100vw, 133.3333vh);
-  width: min(100vw, 133.3333dvh);
-  aspect-ratio: 4 / 3;
   opacity: 0;
   transition: opacity 480ms ease-in-out;
 }
@@ -301,6 +298,24 @@ body.arcade-needs-input main {border:2px solid #7394cc;box-shadow:0 0 0 4px #080
   .arcade-needs-input main #hint{margin-top:4px}
 }
 
+#skip-arcade-intro {
+  position:fixed; z-index:4; bottom:max(14px,env(safe-area-inset-bottom));
+  right:max(14px,env(safe-area-inset-right)); min-height:46px;
+  color:#fff1c1; background:#0a172be6; border:1px solid #a2ced4;
+  border-radius:8px; font:700 16px system-ui; touch-action:manipulation;
+}
+#skip-arcade-intro:focus-visible {outline:3px solid #ffdf80;outline-offset:3px}
+#arcade-door-progress {height:10px;border:1px solid #8ed8dc88}
+#arcade-door-progress::-webkit-progress-bar {background:#102437}
+#arcade-door-progress::-webkit-progress-value {background:linear-gradient(90deg,#35bfbf,#89ffe4)}
+#arcade-door-status {font-variant-numeric:tabular-nums}
+#storefront[data-state=loading] .arcade-load {bottom:max(12px,env(safe-area-inset-bottom))}
+@media(max-height:480px) {
+  #storefront:is([data-state=unchecked],[data-state=failed],[data-state=rechecking]) .arcade-load {
+    bottom:auto;top:max(5px,env(safe-area-inset-top));width:min(90%,420px)
+  }
+}
+
 #cabinet-room {
   position: fixed;
   inset: 0;
@@ -314,13 +329,26 @@ body.arcade-needs-input main {border:2px solid #7394cc;box-shadow:0 0 0 4px #080
 #cabinet-room[hidden], .cabinet-room-return[hidden] { display: none; }
 .arcade-room-open { overflow: hidden; }
 .arcade-room-open #lobby { visibility: hidden; }
-.cabinet-wall {
+/* The opening shot and the interactive wall must have identical geometry.
+   Intrinsic bitmap dimensions must never size the grid or its tap targets. */
+.cabinet-wall, .arcade-room {
   position: relative;
-  width: min(100vw, 133.333dvh);
+  min-width: 0;
+  min-height: 0;
+  width: min(100vw, 133.333333vh);
+  width: min(100vw, 133.333333dvh);
   aspect-ratio: 4 / 3;
   transform-origin: 0 0;
 }
-.cabinet-wall img { display: block; width: 100%; height: auto; }
+:is(.cabinet-wall,.arcade-room) > .room-painting {
+  position:absolute; inset:0; display:block; width:100%; height:100%; pointer-events:none;
+}
+.arcade-room-open #scrim:not([hidden]) {z-index:3101}
+#cabinet-room[data-utility] .cabinet-utilities {visibility:hidden}
+#cabinet-room .cabinet-choice:focus-visible {box-shadow:inset 0 0 0 6px #091832}
+@media (hover:hover) {
+  #cabinet-room:not([data-zooming]) .cabinet-choice:hover {outline:2px solid #ffdf8da8;outline-offset:-2px}
+}
 .cabinet-wall, .arcade-room { container-type: inline-size; }
 #sirocco-screen { position: fixed; inset: 0; z-index: 3100; background: #211a12; }
 #sirocco-screen[hidden] { display: none; }
@@ -791,6 +819,9 @@ body.cabinet-menu-active { background-color: #111215; }
   position:absolute;display:block;left:var(--left);top:var(--top);width:var(--width);height:var(--height);
   background:transparent;border:0;padding:0;margin:0;border-radius:4%;touch-action:manipulation;
 }
+.cabinet-choice > .space-cowboy-marquee, .arcade-cabinet > .space-cowboy-marquee {
+  position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none
+}
 #cabinet-room .cabinet-choice:focus-visible {outline:3px solid #ffdc68;outline-offset:-3px}
 #cabinet-room[data-screen-open] .cabinet-wall {visibility:hidden}
 #cabinet-room[data-arriving] .cabinet-wall {visibility:visible}
@@ -821,7 +852,7 @@ body.cabinet-menu-active { background-color: #111215; }
 @media(max-aspect-ratio:9/10) {
   #cabinet-room,#arcade-entry-shot {background:radial-gradient(ellipse at top,#0b2541,#030913 65%)}
   :is(#cabinet-room,#arcade-entry-shot) :is(.cabinet-wall,.arcade-room) {
-    width:min(100vw,60dvh);aspect-ratio:940/1500;
+    width:min(100vw,60vh);width:min(100vw,60dvh);aspect-ratio:940/1500;
     background:var(--room-image) center top/154.04% auto no-repeat;
   }
   :is(.cabinet-wall,.arcade-room)>.room-painting {visibility:hidden}
@@ -840,13 +871,63 @@ body.cabinet-menu-active { background-color: #111215; }
 }
 #cabinet-room[data-arriving] {z-index:90000}
 
+.arcade-room-open #dialog .game-update-row {gap:7px}
+.arcade-room-open #dialog .game-update-row .modal-btn {flex:1 1 auto;min-height:46px;margin:0}
+.arcade-room-open #dialog .game-update-row small {width:100%}
+.arcade-room-open #dialog #help-panel-modes .help-rule strong {color:#ffdc89}
+@media(max-width:520px){
+  .arcade-room-open #dialog .game-update-row .modal-btn {font-size:16px;padding-inline:6px}
+  .arcade-room-open #dialog .game-update-row [data-act=offline-save] {flex-basis:100%}
+}
+
 </style>
-<script defer src="./launcher-61c6f034244a777efe38.js"></script>
+<script defer src="./launcher-442ca37d350e319ff69e.js"></script>
 </head>
 <body class="arcade-exterior-active">
 <div id="arcade-studio-card" aria-hidden="true">
   <img src="./storefront-747e08b7a885dd7baf1e6adc0cb2daa657870471aeb7cbfffdbf65492c0877d4.webp" alt="" width="1126" height="1397" fetchpriority="high">
 </div>
+<!-- Cover only the old lettering on the painted glass. All measurements
+     are in the 273 by 526 native trim of the fifth cabinet. -->
+<template id="space-cowboy-marquee">
+  <svg class="space-cowboy-marquee" aria-hidden="true" focusable="false" viewBox="0 0 273 526" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="sc-plum" x2="0" y2="1">
+        <stop stop-color="#321a2c"/><stop offset=".52" stop-color="#391a2b"/>
+        <stop offset=".86" stop-color="#482034"/><stop offset="1" stop-color="#70263a"/>
+      </linearGradient>
+      <linearGradient id="sc-gold" x2=".15" y2="1">
+        <stop stop-color="#ffc48b"/><stop offset=".38" stop-color="#ffdd9e"/>
+        <stop offset=".75" stop-color="#ffad62"/><stop offset="1" stop-color="#dc7b46"/>
+      </linearGradient>
+      <path id="sc-c" d="M13 7H9V5Q9 3.4 6.7 3.4T4.5 6V14Q4.5 16.6 6.7 16.6T9 15V13H13V15Q13 20 6.6 20T.2 14V6Q.2 0 6.7 0T13 5Z"/>
+      <path id="sc-o" d="M.1 6Q.1 0 6.7 0T13.4 6V14Q13.4 20 6.7 20T.1 14ZM4.6 6V14Q4.6 16.6 6.7 16.6T8.9 14V6Q8.9 3.4 6.7 3.4T4.6 6Z"/>
+    </defs>
+    <!-- The cutaway on the right follows the painted flying wing. -->
+    <path fill="url(#sc-plum)" d="M71 18H161L160 40L149 47V65L128 68L98 67L71 65Z"/>
+    <path fill="#76384b" opacity=".28" d="M72 43L158 21 149 37 76 61Z"/>
+    <path fill="#e2855a" opacity=".45" d="M76 37h1v1h-1zm9-16h1v1h-1zm46 45h2v.6h-2zm25-26h1v.7h-1z"/>
+    <path fill="#ffd68e" d="M78 24l1.1 4 3 1-3 1-1.1 4-1.1-4-3-1 3-1z"/>
+    <g transform="rotate(-1.5 114 44) skewX(-11)" fill="url(#sc-gold)" stroke="#310e1d" stroke-width="1.6" paint-order="stroke" stroke-linejoin="round" fill-rule="evenodd">
+      <!-- SPACE -->
+      <g transform="translate(89 21) scale(1.035 1.04)">
+        <path d="M12.7 5.7H8.4Q8.4 3.1 6.4 3.1Q4.4 3.1 4.4 5Q4.4 6.3 8.2 8.4Q13 10.7 13 14.3Q13 20 6.5 20Q0 20 0 14H4.4Q4.4 16.9 6.7 16.9Q8.7 16.9 8.7 15Q8.7 13.5 4.4 11Q.2 8.6.2 5.6Q.2 0 6.5 0Q12.7 0 12.7 5.7Z"/>
+        <path transform="translate(14.4)" d="M0 0H6.8Q13 0 13 6.4T6.8 12.8H4.4V20H0ZM4.4 3.5V9.2H6.1Q8.8 9.2 8.8 6.4T6.1 3.5Z"/>
+        <path transform="translate(27.5)" d="M0 20L4.5 0H10.5L15 20H10.3L9.7 16H5.1L4.4 20ZM5.6 12.5H9L7.3 4Z"/>
+        <use href="#sc-c" x="43.5"/>
+        <path transform="translate(58.3)" d="M0 0H12V3.7H4.5V8H11V11.5H4.5V16.2H12V20H0Z"/>
+      </g>
+      <!-- COWBOY -->
+      <g transform="translate(85 44) scale(.82 .975)">
+        <use href="#sc-c"/><use href="#sc-o" x="14.6"/>
+        <path transform="translate(29)" d="M0 0H4.6L6 13 8.1 0H12.4L14.5 13 16 0H20.4L17 20H12.2L10.2 8 8.2 20H3.3Z"/>
+        <path transform="translate(50.8)" d="M0 0H7Q13 0 13 5Q13 8.6 10 9.4Q13.5 10.4 13.5 14.2Q13.5 20 7 20H0ZM4.3 3.3V8H6.2Q8.6 8 8.6 5.6T6.2 3.3ZM4.3 11.2V16.6H6.6Q9 16.6 9 14T6.6 11.2Z"/>
+        <use href="#sc-o" x="65.8"/>
+        <path transform="translate(80)" d="M0 0H5L7.6 8 10.4 0H15L9.7 12.4V20H5.3V12.4Z"/>
+      </g>
+    </g>
+  </svg>
+</template>
 <template id="arcade-room-ui">
   <style>#cabinet-room {
   position: fixed;
@@ -861,13 +942,26 @@ body.cabinet-menu-active { background-color: #111215; }
 #cabinet-room[hidden], .cabinet-room-return[hidden] { display: none; }
 .arcade-room-open { overflow: hidden; }
 .arcade-room-open #lobby { visibility: hidden; }
-.cabinet-wall {
+/* The opening shot and the interactive wall must have identical geometry.
+   Intrinsic bitmap dimensions must never size the grid or its tap targets. */
+.cabinet-wall, .arcade-room {
   position: relative;
-  width: min(100vw, 133.333dvh);
+  min-width: 0;
+  min-height: 0;
+  width: min(100vw, 133.333333vh);
+  width: min(100vw, 133.333333dvh);
   aspect-ratio: 4 / 3;
   transform-origin: 0 0;
 }
-.cabinet-wall img { display: block; width: 100%; height: auto; }
+:is(.cabinet-wall,.arcade-room) > .room-painting {
+  position:absolute; inset:0; display:block; width:100%; height:100%; pointer-events:none;
+}
+.arcade-room-open #scrim:not([hidden]) {z-index:3101}
+#cabinet-room[data-utility] .cabinet-utilities {visibility:hidden}
+#cabinet-room .cabinet-choice:focus-visible {box-shadow:inset 0 0 0 6px #091832}
+@media (hover:hover) {
+  #cabinet-room:not([data-zooming]) .cabinet-choice:hover {outline:2px solid #ffdf8da8;outline-offset:-2px}
+}
 .cabinet-wall, .arcade-room { container-type: inline-size; }
 #sirocco-screen { position: fixed; inset: 0; z-index: 3100; background: #211a12; }
 #sirocco-screen[hidden] { display: none; }
@@ -1338,6 +1432,9 @@ body.cabinet-menu-active { background-color: #111215; }
   position:absolute;display:block;left:var(--left);top:var(--top);width:var(--width);height:var(--height);
   background:transparent;border:0;padding:0;margin:0;border-radius:4%;touch-action:manipulation;
 }
+.cabinet-choice > .space-cowboy-marquee, .arcade-cabinet > .space-cowboy-marquee {
+  position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none
+}
 #cabinet-room .cabinet-choice:focus-visible {outline:3px solid #ffdc68;outline-offset:-3px}
 #cabinet-room[data-screen-open] .cabinet-wall {visibility:hidden}
 #cabinet-room[data-arriving] .cabinet-wall {visibility:visible}
@@ -1368,7 +1465,7 @@ body.cabinet-menu-active { background-color: #111215; }
 @media(max-aspect-ratio:9/10) {
   #cabinet-room,#arcade-entry-shot {background:radial-gradient(ellipse at top,#0b2541,#030913 65%)}
   :is(#cabinet-room,#arcade-entry-shot) :is(.cabinet-wall,.arcade-room) {
-    width:min(100vw,60dvh);aspect-ratio:940/1500;
+    width:min(100vw,60vh);width:min(100vw,60dvh);aspect-ratio:940/1500;
     background:var(--room-image) center top/154.04% auto no-repeat;
   }
   :is(.cabinet-wall,.arcade-room)>.room-painting {visibility:hidden}
@@ -1386,6 +1483,15 @@ body.cabinet-menu-active { background-color: #111215; }
   #cabinet-room .cabinet-utilities button {pointer-events:auto}
 }
 #cabinet-room[data-arriving] {z-index:90000}
+
+.arcade-room-open #dialog .game-update-row {gap:7px}
+.arcade-room-open #dialog .game-update-row .modal-btn {flex:1 1 auto;min-height:46px;margin:0}
+.arcade-room-open #dialog .game-update-row small {width:100%}
+.arcade-room-open #dialog #help-panel-modes .help-rule strong {color:#ffdc89}
+@media(max-width:520px){
+  .arcade-room-open #dialog .game-update-row .modal-btn {font-size:16px;padding-inline:6px}
+  .arcade-room-open #dialog .game-update-row [data-act=offline-save] {flex-basis:100%}
+}
 </style>
   <template id="flight-menu-theme"><style>/* Cabinet-only controls for the embedded flight game. Keep its amber hangar. */
 #report {width:min(92vw,690px);background:linear-gradient(120deg,#33251cf7,#130f12f7);border:1px solid #cf9964;border-radius:13px;box-shadow:0 12px 42px #0009;padding:clamp(12px,3vmin,26px)}
@@ -1431,7 +1537,7 @@ body:not([data-phase=parked]) #flight-arcade-back,body:has(#overlay:not([hidden]
       <button class="cabinet-choice" type="button" data-cabinet="moto" aria-label="Moto Rally"></button>
       <button class="cabinet-choice" type="button" data-cabinet="fight" aria-label="Super Splash Bros &amp; Sisters"></button>
       <button class="cabinet-choice" type="button" data-cabinet="airmail" aria-label="Parachute Plunge"></button>
-      <button class="cabinet-choice" type="button" data-cabinet="sirocco" aria-label="Sirocco Run"></button>
+      <button class="cabinet-choice" type="button" data-cabinet="sirocco" aria-label="Space Cowboy"></button>
     </div>
     <nav class="cabinet-utilities" aria-label="Arcade options">
       <button type="button" data-room-utility="options" aria-label="Settings" title="Settings"><svg width="30" height="30" aria-hidden="true"><use href="#mark-options"/></svg></button>
@@ -1439,7 +1545,7 @@ body:not([data-phase=parked]) #flight-arcade-back,body:has(#overlay:not([hidden]
     </nav>
     <p class="cabinet-status" role="status" hidden></p>
   </section>
-  <section id="sirocco-screen" aria-label="Sirocco Run" hidden></section>
+  <section id="sirocco-screen" aria-label="Space Cowboy" hidden></section>
   <button type="button" class="cabinet-room-return" hidden>← Arcade</button>
   <section id="splash-crt" aria-label="Super Splash cabinet" tabindex="-1" hidden>
     <div class="splash-crt-glass">
