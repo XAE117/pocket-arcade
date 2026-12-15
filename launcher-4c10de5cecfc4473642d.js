@@ -202,7 +202,7 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
 
 'use strict';
 (() => {
-  const release = {"id":"736cea30806d1ce653b0","builtAt":1797251651307,"shell":"shell-736cea30806d1ce653b0.html","payload":"cartridge-a4d287707f8735444ad16fc8e670f30a9d9ac8fe84105b5a278424970960c6a8.bin","bytes":47185551,"digest":"a4d287707f8735444ad16fc8e670f30a9d9ac8fe84105b5a278424970960c6a8","codec":"gzip","parts":[{"payload":"cartridge-53393030c08b9fa3b6c9c300923769506f1ba882773b5d13bd85708f0e20ee12.bin","digest":"53393030c08b9fa3b6c9c300923769506f1ba882773b5d13bd85708f0e20ee12","bytes":43326505},{"payload":"cartridge-630303d31b5d8f36a224c951fe6f009d9270d7af6d9c3011be4d0b1187d28d70.bin","digest":"630303d31b5d8f36a224c951fe6f009d9270d7af6d9c3011be4d0b1187d28d70","bytes":4600123},{"payload":"cartridge-d596a65926b39c4109198106c0f4efc97044f6cbd38b32bacdaf7c5e4c2eac99.bin","digest":"d596a65926b39c4109198106c0f4efc97044f6cbd38b32bacdaf7c5e4c2eac99","bytes":15803689}],"passwordAccess":{"v":1,"iterations":600000,"salt":"_8642n2zkkG0rabdI2rFrg","box":"yryRAs3zzESOXocOEhSuEMfvF1SPqBL8AhoPNmU4vhjTeNNuLVsV83QMX9kVLkpvfCIK0yXs1O_BqNAQ"}};
+  const release = {"id":"4c10de5cecfc4473642d","builtAt":1797342027912,"shell":"shell-4c10de5cecfc4473642d.html","payload":"cartridge-f904a9db8fac91342174bb34b6883974c53f5f69c37bed91127b9050b986cfc4.bin","bytes":54286249,"digest":"f904a9db8fac91342174bb34b6883974c53f5f69c37bed91127b9050b986cfc4","codec":"gzip","parts":[{"payload":"cartridge-53393030c08b9fa3b6c9c300923769506f1ba882773b5d13bd85708f0e20ee12.bin","digest":"53393030c08b9fa3b6c9c300923769506f1ba882773b5d13bd85708f0e20ee12","bytes":43326505},{"payload":"cartridge-630303d31b5d8f36a224c951fe6f009d9270d7af6d9c3011be4d0b1187d28d70.bin","digest":"630303d31b5d8f36a224c951fe6f009d9270d7af6d9c3011be4d0b1187d28d70","bytes":4600123},{"payload":"cartridge-7768d52f1b875342855394181f43f1b263d3212d98e3416035ebe5edf278cdc2.bin","digest":"7768d52f1b875342855394181f43f1b263d3212d98e3416035ebe5edf278cdc2","bytes":61297379}],"passwordAccess":{"v":1,"iterations":600000,"salt":"_8642n2zkkG0rabdI2rFrg","box":"yryRAs3zzESOXocOEhSuEMfvF1SPqBL8AhoPNmU4vhjTeNNuLVsV83QMX9kVLkpvfCIK0yXs1O_BqNAQ"}};
   const base = new URL('./', location.href);
   const scopePrefix = 'private-arcade:' + base.pathname + ':';
   const cacheName = scopePrefix + 'release-' + release.id;
@@ -226,6 +226,7 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
   const doorProgress = document.querySelector('#arcade-door-progress');
   const updateDoor = document.querySelector('#arcade-door-update');
   const entryShot = document.querySelector('#arcade-entry-shot');
+  const flightMarquee = document.querySelector('#space-cowboy-marquee')?.content;
   const studioCard = document.querySelector('#arcade-studio-card');
   const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
   const audio = createArcadeAudio({
@@ -265,29 +266,50 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
       if (reducedMotion.matches) studioCard.hidden = true;
       return;
     }
+    const skip=document.createElement('button');
+    skip.type='button';
+    skip.id='skip-arcade-intro';
+    skip.textContent='Skip intro ›';
+    document.body.append(skip);
+    let skipped=false;
+    const interrupted=new Promise(resolve=>{
+      skip.onclick=()=>{
+        skipped=true;
+        studioCard.getAnimations({subtree:true}).forEach(animation=>animation.cancel());
+        resolve();
+      };
+    });
+    // A quick password submission should not wait for the remaining film.
+    const finishIntro=()=>skip.click();
+    form.addEventListener('submit',finishIntro,{once:true});
+    const waitFor=task=>Promise.race([task,interrupted]);
     const art = [...storefront.querySelectorAll('img')];
     const exteriorReady = Promise.race([
       Promise.all(art.map(image => image.decode?.().catch(() => {}))),
       delay(4000)
     ]);
     const logo = studioCard.querySelector('img');
-    const logoReady = await Promise.race([logo.decode().then(() => true, () => false), delay(1500)]);
+    const logoReady = await waitFor(Promise.race([logo.decode().then(() => true, () => false), delay(1500)]));
     if (logoReady) {
       audio.cue('walker');
       await fade(logo,0,1,1000);
-      await delay(1000);
-      await fade(logo,1,0,550);
+      if (!skipped) await waitFor(delay(1000));
+      if (!skipped) await fade(logo,1,0,550);
     }
-    await exteriorReady;
+    if (!skipped) await waitFor(exteriorReady);
     storefront.dataset.lit = 'true';
     audio.scene('exterior');
     audio.cue('neon');
     const durationMs = parseFloat(getComputedStyle(storefront).getPropertyValue('--opening-duration'));
     const timeLapse = delay(Number.isFinite(durationMs) ? durationMs : 4000);
-    await fade(studioCard,1,0,500);
+    if (!skipped) await fade(studioCard,1,0,500);
     studioCard.hidden = true;
+    if(!shell.hidden)skip.remove();
     if (!shell.hidden && !form.hidden && document.activeElement === document.body) input.focus({preventScroll:true});
-    await timeLapse;
+    if (!skipped) await waitFor(timeLapse);
+    form.removeEventListener('submit',finishIntro);
+    if(skipped)storefront.dataset.settled='true';
+    skip.remove();
   })();
   let busy = false;
   let retryInvitation = '';
@@ -551,7 +573,7 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
 
   function doorState(state, message) {
     storefront.dataset.state = state;
-    doorStatus.textContent = state === 'loading' ? 'Loading…' : message;
+    doorStatus.textContent = message || (state === 'loading' ? 'Loading…' : '');
     doorProgress.hidden = !['loading','installing'].includes(state);
     door.hidden = !['enter','update','failed','unchecked','rechecking'].includes(state);
     updateDoor.hidden = !['update','failed','unchecked'].includes(state);
@@ -562,6 +584,13 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
     await openingFilm;
     const checking = storefront.dataset.state === 'unchecked' ? 'rechecking' : 'checking';
     doorState(checking, 'Checking for updates…');
+    // A remote version check should never hold a ready local game hostage.
+    const revealDoor=setTimeout(()=>{
+      if(gameHtml&&storefront.dataset.state===checking){
+        door.hidden=false;
+        if(document.activeElement===document.body)door.focus({preventScroll:true});
+      }
+    },700);
     let installed, target;
     if ('serviceWorker' in navigator) {
       try {
@@ -573,6 +602,7 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
       try { target = await publishedRelease(); }
       catch { /* Keep the installed game playable if the host cannot be reached. */ }
     }
+    clearTimeout(revealDoor);
     if (storefront.dataset.state !== checking) return;
     const checkedHost = Boolean(target);
     // A verified newer installation can also be opened entirely offline.
@@ -617,7 +647,7 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
     door.focus({preventScroll:true});
   }
   door.addEventListener('click', () => {
-    if (gameHtml && ['enter','update','failed','unchecked','rechecking'].includes(storefront.dataset.state)) openArcade();
+    if (gameHtml && !door.hidden && ['enter','update','failed','unchecked','rechecking','checking'].includes(storefront.dataset.state)) openArcade();
   });
   updateDoor.addEventListener('click', () => {
     if (storefront.dataset.state === 'unchecked') checkDoor();
@@ -632,6 +662,11 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
     if (phase === 'error' || (needsInput && resumingDoorUpdate)) studioCard.hidden = true;
     document.body.classList.toggle('arcade-needs-input', needsInput);
     shell.hidden = !needsInput;
+    if(needsInput&&studioCard.hidden)document.getElementById('skip-arcade-intro')?.remove();
+    if(!needsInput&&storefront.dataset.state==='loading'){
+      doorStatus.textContent=message;
+      if(phase!=='download')doorProgress.removeAttribute('value');
+    }
     shell.dataset.phase = phase;
     phaseLabel.textContent = phaseLabels[phase];
     status.textContent = message;
@@ -646,6 +681,10 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
     progress.value = bytes;
     doorProgress.max = release.bytes;
     doorProgress.value = bytes;
+    if(shell.dataset.phase==='download'&&storefront.dataset.state==='loading'){
+      const label='Loading arcade · '+Math.min(100,Math.floor(bytes*100/release.bytes))+'%';
+      if(doorStatus.textContent!==label)doorStatus.textContent=label;
+    }
     transferDetail.textContent = sizeText(bytes) + ' of ' + sizeText(release.bytes);
   }
 
@@ -1018,10 +1057,13 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
   };
   function paintRoom(wall, scenes) {
     const painting = wall.querySelector('.room-painting');
-    painting.src = scenes.room;
+    if(painting.getAttribute('src')!==scenes.room)painting.src = scenes.room;
     wall.style.setProperty('--room-image','url("'+scenes.room+'")');
     for (const machine of wall.querySelectorAll('.arcade-cabinet,.cabinet-choice')) {
       const key = machine.dataset.cabinet || machine.dataset.screen;
+      if (key === 'sirocco' && flightMarquee && !machine.querySelector('.space-cowboy-marquee')) {
+        machine.append(flightMarquee.cloneNode(true));
+      }
       const [x,y,w,h,sx,sy,sw,sh,mx,my] = cabinetBounds[key];
       const ratios = {
         left:x/1448, top:y/1086, width:w/1448, height:h/1086,
@@ -1105,6 +1147,9 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
   }
 
   function installCabinetRoom(ui, scenes) {
+    // Carry the loaded bitmap across document.open, including reduced motion.
+    const painted=entryShot.querySelector('.room-painting');
+    if(painted?.complete && painted.naturalWidth)ui.querySelector('.room-painting').replaceWith(painted);
     document.body.append(ui);
     const room = document.querySelector('#cabinet-room');
     const roomStatus = room.querySelector('.cabinet-status');
@@ -1187,6 +1232,8 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
       activeScreen?.classList.remove('cabinet-menu');
       activeScreen = undefined;
       utilityOpen = false;
+      delete room.dataset.utility;
+      room.inert=false;
       syncMenu();
       showRoom(true);
     }
@@ -1234,7 +1281,7 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
 
     function openFlightCabinet() {
       const frame = document.createElement('iframe');
-      frame.title = 'Sirocco Run training flight';
+      frame.title = 'Space Cowboy';
       frame.addEventListener('load', () => {
         const exit = frame.contentDocument.getElementById('leaveArcade');
         if (exit) {
@@ -1283,6 +1330,81 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
       } else showFighterSelect();
     }
 
+    home.addEventListener('keydown',event=>{
+      if(event.key==='Escape'&&!home.inert&&!room.dataset.zooming){
+        event.preventDefault();
+        event.stopPropagation();
+        returnToRoom();
+      }
+    });
+    // Navigate by visible position, so the controls also follow the portrait rows.
+    room.addEventListener('keydown',event=>{
+      if(room.inert||room.dataset.zooming||event.altKey||event.ctrlKey||event.metaKey)return;
+      const direction={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
+      if(!direction)return;
+      event.preventDefault();
+      event.stopPropagation();
+      const center=el=>{const r=el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];};
+      const [x,y]=center(event.target);
+      const [dx,dy]=direction;
+      let next=event.target===room?wall.querySelector('[data-cabinet=fight]'):null;
+      if(!next){
+        let best=Infinity;
+        for(const target of room.querySelectorAll('button')){
+          const [tx,ty]=center(target);
+          const along=(tx-x)*dx+(ty-y)*dy;
+          const across=Math.abs((tx-x)*dy-(ty-y)*dx);
+          if(along<=0||along<across*.45)continue;
+          if(along+2*across<best){best=along+2*across;next=target;}
+        }
+      }
+      next?.focus({preventScroll:true});
+    });
+    // The shared help panel normally starts with fighter controls. From the
+    // room, lead with the games and retain the detailed tabs and gallery.
+    function roomHelp(){
+      const tab=document.getElementById('help-tab-modes');
+      const panel=document.getElementById('help-panel-modes');
+      if(!tab||!panel)return;
+      tab.textContent='Games';
+      const lead=panel.querySelector('.help-lead');
+      if(lead)lead.textContent='Tap a cabinet to play. For two players, turn your screen sideways.';
+      const rules=[...panel.querySelectorAll('.help-rule')];
+      const games=[
+        ['Kart Racing','Pick a track and a driver. Steer past rivals and grab crystals for surprises.'],
+        ['Moto Rally','Pick a rider and bike. Finish races to earn credits and unlock new tracks.'],
+        ['Super Splash Bros. & Sisters','Choose your fighters. Build up Bounce and knock your rivals off the stage.'],
+        ['Parachute Plunge','Steer through hoops and deliver the mail. Two players can team up or duel.'],
+        ['Space Cowboy','Choose a pilot. Try Flight School to learn the controls before your first mission.']
+      ];
+      const list=document.createDocumentFragment();
+      for(const [title,body] of games){
+        const row=document.createElement('div');
+        row.className='help-rule';
+        const name=document.createElement('strong'),info=document.createElement('p');
+        name.textContent=title;
+        info.textContent=body;
+        row.append(name,info);
+        list.append(row);
+      }
+      for(const rule of rules){
+        if(/^(Start match|Kart Racing|Moto Rally|Parachute Plunge|Sirocco Run|Space Cowboy)$/.test(rule.querySelector('strong')?.textContent))rule.remove();
+      }
+      if(lead)lead.after(list);else panel.prepend(list);
+      tab.click();
+    }
+    // Settings is redrawn after each preference change. Keep device actions
+    // together in the same keyboard and visual order on every redraw.
+    const settingsPanel=document.getElementById('dialog');
+    new MutationObserver(()=>{
+      if(!utilityOpen||settingsPanel.dataset.screen!=='settings')return;
+      const row=settingsPanel.querySelector('.game-update-row');
+      const offline=settingsPanel.querySelector(':scope > [data-act="offline-save"]');
+      if(!row||!offline)return;
+      offline.textContent='Save for offline play';
+      row.insertBefore(offline,row.querySelector('small'));
+    }).observe(settingsPanel,{childList:true});
+
     room.addEventListener('click', async event => {
       const button = event.target.closest('button');
       if (!button || room.dataset.zooming) return;
@@ -1291,9 +1413,11 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
       fromButton = button;
       const utility = button.dataset.roomUtility;
       if (utility) {
-        hideRoom();
+        room.inert=true;
+        room.dataset.utility=utility;
         utilityOpen = true;
         document.getElementById(utility).click();
+        if(utility==='help'&&!scrim.hidden)roomHelp();
         if (scrim.hidden) returnToRoom();
         return;
       }
@@ -1329,7 +1453,7 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
           const loaded = await window.__arcadePart(2, value => {
             if (typeof value?.flightHtml !== 'string' || !value.flightHtml) throw Error('damage');
             flightHtml = value.flightHtml;
-          }, 'Opening Sirocco Run');
+          }, 'Opening Space Cowboy');
           if (!loaded) {
             button.focus({preventScroll:true});
             return;
@@ -1408,7 +1532,7 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
       if (!window.isSecureContext || !window.crypto || !crypto.subtle) throw new Error('security');
       if (release.codec === 'gzip' && (typeof DecompressionStream !== 'function' || !Blob.prototype.stream)) throw new Error('version');
       try { cache = await caches.open(cacheName); } catch {}
-      doorState('loading');
+      doorState('loading','Opening the arcade…');
       decryptionKey=await importInvitation(token);
       gameHtml=await openPart(release,undefined,true);
       // This asset is read from the authenticated cartridge, never from the public shell.
