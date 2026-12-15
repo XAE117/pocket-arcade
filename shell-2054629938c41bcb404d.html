@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#142238">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Uncle Benny’s Arcade">
-<meta name="private-arcade-build" content="54dfbf4201c63566fc7d">
-<meta name="private-arcade-build-time" content="1797235893234">
+<meta name="private-arcade-build" content="2054629938c41bcb404d">
+<meta name="private-arcade-build-time" content="1797319736046">
 <link rel="canonical" href="./">
 <link rel="manifest" href="./app.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -277,60 +277,6 @@ body.arcade-exterior-active{margin:0;padding:0;background:#101824}
   transition: opacity 480ms ease-in-out;
 }
 .arcade-room.is-visible { opacity: 1; }
-.arcade-room img { display: block; width: 100%; height: auto; }
-.arcade-cabinet {
-  position: absolute;
-  inset: 0;
-  clip-path: var(--screen);
-  pointer-events: none;
-}
-.arcade-cabinet[data-screen="kart"] {
-  --screen: polygon(10.08% 43.65%, 10.84% 43.09%, 17.06% 43%, 17.61% 43.65%, 17.4% 50.55%, 16.92% 51.1%, 9.19% 50.83%, 9.05% 50.09%);
-  --phosphor: #8ccfff;
-}
-.arcade-cabinet[data-screen="moto"] {
-  --screen: polygon(29.21% 45.03%, 30.04% 44.48%, 36.05% 44.48%, 36.6% 45.03%, 36.81% 50.83%, 34.6% 50.92%, 33.84% 52.03%, 31.08% 52.39%, 29.35% 51.29%, 28.73% 51.38%);
-  --phosphor: #b7dbff;
-}
-.arcade-cabinet[data-screen="splash"] {
-  --screen: polygon(44.61% 37.38%, 45.3% 36.28%, 54.21% 36.19%, 55.32% 37.48%, 55.46% 47.42%, 54.83% 48.71%, 45.17% 48.71%, 44.54% 47.88%);
-  --phosphor: #d0e2ff;
-}
-.arcade-cabinet[data-screen="airmail"] {
-  --screen: polygon(64.85% 45.21%, 65.47% 44.57%, 71.62% 44.48%, 72.1% 45.12%, 72.38% 50.46%, 71.89% 51.01%, 64.5% 51.1%, 64.3% 50.55%);
-  --phosphor: #97deff;
-}
-.arcade-cabinet[data-screen="sirocco"] {
-  --screen: polygon(82.55% 42.91%, 91.39% 42.55%, 91.95% 51.06%, 83.11% 51.6%);
-  --phosphor: #ffd48b;
-}
-.arcade-cabinet::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 50% 18%, #283240, #091220 75%);
-  opacity: .97;
-}
-.arcade-cabinet i {
-  position: absolute;
-  inset: 38% 0 44%;
-  opacity: 0;
-  background: linear-gradient(transparent 45%, var(--phosphor) 51%, transparent 57%);
-}
-.arcade-cabinet.is-powered::before { animation: arcade-screen-reveal 420ms ease-out both; }
-.arcade-cabinet.is-powered i { animation: arcade-screen-strike 250ms ease-out both; }
-@keyframes arcade-screen-reveal {
-  0%, 10% { opacity: .97; }
-  26% { opacity: .48; }
-  40% { opacity: .67; }
-  100% { opacity: 0; }
-}
-@keyframes arcade-screen-strike {
-  0% { opacity: 0; transform: translateY(-38%) scaleY(.35); }
-  22% { opacity: .66; }
-  100% { opacity: 0; transform: translateY(42%) scaleY(1); }
-}
-
 /* Use the same arcade controls from the first password prompt onwards. */
 body.arcade-needs-input main {border:2px solid #7394cc;box-shadow:0 0 0 4px #080c25,0 20px 65px #040719cc;max-height:calc(100dvh - 24px);overflow:auto}
 .arcade-needs-input main .panel {
@@ -376,109 +322,9 @@ body.arcade-needs-input main {border:2px solid #7394cc;box-shadow:0 0 0 4px #080
 }
 .cabinet-wall img { display: block; width: 100%; height: auto; }
 .cabinet-wall, .arcade-room { container-type: inline-size; }
-.sirocco-face, .sirocco-marquee {
-  position: absolute;
-  pointer-events: none;
-  overflow: hidden;
-}
-.sirocco-face {
-  left: 82.55%; top: 42.55%; width: 9.4%; height: 9.05%;
-  background: #20190f;
-  clip-path: polygon(0 4%, 94% 0, 100% 94%, 6% 100%);
-}
-.sirocco-face img { width: 100%; height: 100%; object-fit: cover; }
-.sirocco-face::after {
-  content: ""; position: absolute; inset: 0;
-  background: repeating-linear-gradient(0deg, transparent 0 2px, #381b081f 2px 3px);
-  box-shadow: inset 0 0 .6cqw .2cqw #160e13;
-}
-.sirocco-marquee {
-  left: 82.55%; top: 34.47%; width: 11.5%; height: 4.2%;
-  display: grid; place-items: center;
-  transform: skewX(3deg) rotate(-1deg);
-  background: linear-gradient(168deg, #251829 36%, #743c25 82%, #281425 83%);
-  border-block: 1px solid #a56f44;
-  color: #ffdb94; text-shadow: 1px 1px #4a1513, 0 0 .3em #e17735;
-  font: italic 900 1.27cqw/1 system-ui, sans-serif; letter-spacing: -.035em;
-}
 #sirocco-screen { position: fixed; inset: 0; z-index: 3100; background: #211a12; }
 #sirocco-screen[hidden] { display: none; }
 #sirocco-screen iframe { display: block; width: 100%; height: 100%; border: 0; }
-.cabinet-choice {
-  position: absolute;
-  top: var(--cabinet-top);
-  left: var(--cabinet-left);
-  width: var(--cabinet-width);
-  bottom: 19%;
-  min-height: 44px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: #fff5d6;
-  touch-action: manipulation;
-  cursor: pointer;
-  clip-path: var(--cabinet-shape, inset(0));
-}
-.cabinet-choice[data-cabinet="kart"] {
-  --cabinet-left: 4.5%; --cabinet-width: 18.5%; --cabinet-top: 33%;
-  --cabinet-shape: polygon(7% 0, 74% 0, 100% 13%, 100% 94%, 79% 100%, 0 100%, 0 53%, 13% 15%);
-}
-.cabinet-choice[data-cabinet="moto"] {
-  --cabinet-left: 24.8%; --cabinet-width: 14.8%; --cabinet-top: 34%;
-  --cabinet-shape: polygon(8% 0, 89% 0, 100% 14%, 100% 100%, 0 100%, 0 42%, 8% 17%);
-}
-.cabinet-choice[data-cabinet="fight"] {
-  --cabinet-left: 40.7%; --cabinet-width: 19%; --cabinet-top: 22%;
-  --cabinet-shape: polygon(3% 0, 96% 0, 96% 45%, 100% 60%, 100% 100%, 0 100%, 0 57%, 3% 45%);
-}
-.cabinet-choice[data-cabinet="airmail"] {
-  --cabinet-left: 61%; --cabinet-width: 15.5%; --cabinet-top: 33.5%;
-  --cabinet-shape: polygon(11% 0, 91% 0, 96% 49%, 100% 55%, 100% 100%, 5% 100%, 0 89%, 0 14%);
-}
-.cabinet-choice[data-cabinet="sirocco"] {
-  --cabinet-left: 78.25%; --cabinet-width: 18%; --cabinet-top: 33%;
-  --cabinet-shape: polygon(18% 0, 92% 0, 92% 40%, 100% 48%, 100% 100%, 0 100%, 0 15%);
-}
-.cabinet-choice span {
-  position: absolute;
-  left: 50%;
-  bottom: 1%;
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: 106%;
-  padding: .35em .65em;
-  border-radius: 3px;
-  background: #121222e8;
-  font: 700 clamp(10px, 1.8vw, 16px)/1.2 system-ui, sans-serif;
-  box-shadow: 0 1px 7px #000b;
-  pointer-events: none;
-  opacity: 0;
-}
-.cabinet-choice:hover, .cabinet-choice:focus-visible {
-  outline: 2px solid #fff2be;
-  outline-offset: -3px;
-  background: #ffd45314;
-}
-.cabinet-choice:hover span, .cabinet-choice:focus-visible span { opacity: 1; }
-@media (hover: none) {
-  .cabinet-choice span {
-    opacity: 1;
-    font-size: clamp(12px, 1.8vw, 16px);
-    text-wrap: balance;
-  }
-}
-#cabinet-room[data-zooming] button { pointer-events: none; }
-#cabinet-room[data-zooming] .cabinet-choice span,
-#cabinet-room[data-zooming] .cabinet-utilities { visibility: hidden; }
-.cabinet-utilities {
-  position: absolute;
-  right: max(12px, env(safe-area-inset-right));
-  top: max(12px, env(safe-area-inset-top));
-  display: flex;
-  gap: 8px;
-}
 .cabinet-utilities button, .cabinet-room-return {
   min-height: 44px;
   padding: 0 12px;
@@ -542,18 +388,6 @@ body.cabinet-menu-active { background-color: #111215; }
   .cabinet-choice:focus-visible { outline: 2px solid Highlight; }
 }
 
-.splash-attract {
-  position: absolute;
-  left: 44.54%;
-  top: 36.19%;
-  width: 10.92%;
-  height: 12.52%;
-  overflow: hidden;
-  border-radius: 12% / 11%;
-  background: #081320;
-  pointer-events: none;
-}
-.splash-attract img { display: block; width: 100%; height: 100%; }
 #cabinet-room[data-screen-open] {
   z-index: 0;
   pointer-events: none;
@@ -908,23 +742,7 @@ body.cabinet-menu-active { background-color: #111215; }
 @media (forced-colors: active) {
 }
 
-/* Cabinet marquees stay legible without mouse hover. */
-#cabinet-room .cabinet-choice {--lamp:#8abaff}
-#cabinet-room [data-cabinet=moto]{--lamp:#ff9c4d}
-#cabinet-room [data-cabinet=fight]{--lamp:#20f6ea}
-#cabinet-room [data-cabinet=airmail]{--lamp:#ff9cea}
-#cabinet-room [data-cabinet=sirocco]{--lamp:#ffd375}
-#cabinet-room .cabinet-choice span {
-  opacity:1;display:flex;align-items:center;justify-content:center;bottom:1.5%;
-  min-height:clamp(29px,4cqw,49px);width:14cqw;min-width:72%;max-width:95%;padding:.25em .2em;
-  white-space:pre-line;text-align:center;
-  font:italic 900 clamp(14px,2.3cqw,30px)/1 var(--display,Impact,sans-serif);
-  color:#fff7e2;letter-spacing:.02em;text-transform:uppercase;
-  background:linear-gradient(#273462f5,#080e29);border:1px solid var(--lamp);border-bottom:3px solid var(--lamp);
-  border-radius:6px;box-shadow:0 2px 12px #050510,0 0 10px color-mix(in srgb,var(--lamp) 40%,transparent);
-}
-#cabinet-room .cabinet-choice:is(:hover,:focus-visible,:active) span {background:var(--lamp);color:#070e24}
-.cabinet-utilities button,.splash-home-controls .splash-home-back {background:var(--ub-plastic);border-color:#819acd;box-shadow:var(--ub-depth)}
+.splash-home-controls .splash-home-back {background:var(--ub-plastic);border-color:#819acd;box-shadow:var(--ub-depth)}
 #splash-crt #lobby .topbar .brand {grid-template-columns:minmax(0,1fr);padding:0;max-width:30%}
 #splash-crt #lobby .topbar .brand img.splash-wordmark{width:100%;max-width:clamp(140px,24cqw,242px)}
 #splash-crt #lobby .topbar{display:flex;justify-content:space-between;align-items:center}
@@ -961,46 +779,6 @@ body.cabinet-menu-active { background-color: #111215; }
   #splash-crt #lobby #cards .card-label {font-size:14px}
   #splash-crt #lobby #pick-status {position:static;clip-path:none;width:auto;height:auto;display:block}
 }
-/* On portrait phones the illustrated wall and its five large game buttons share a single set of targets. */
-.cabinet-picks{display:contents}
-.cabinet-picks button .mode-art,.cabinet-picks .flight-emblem {display:none}
-@media (max-aspect-ratio:4/5) and (max-width:740px) {
-  #cabinet-room {
-    --room-h:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-    --wall-h:min(75vw,calc(var(--room-h) * .405));
-    --rack: min(100vw,calc(var(--wall-h) * 1.333333));
-    background:linear-gradient(#080b18 24%,#132042 55%,#080e21);
-    padding-top:env(safe-area-inset-top)
-  }
-  #cabinet-room .cabinet-wall {width:var(--rack);height:var(--wall-h);align-self:start;aspect-ratio:auto}
-  #cabinet-room .cabinet-wall>img {height:100%}
-  #cabinet-room .cabinet-picks {
-    display:grid;gap:clamp(5px,1dvh,10px);height:calc(var(--room-h) - var(--wall-h) - 69px);
-    width:min(94vw,510px);margin-inline:calc((100% - min(94vw,510px))/2);
-    padding-block:5px;grid-template-rows:repeat(5,minmax(0,1fr))
-  }
-  #cabinet-room .cabinet-choice {
-    clip-path:none;position:static;display:flex;align-items:center;width:100%;height:100%;min-height:0;gap:8px;
-    border:1px solid color-mix(in srgb,var(--lamp) 61%,#203565);border-left:6px solid var(--lamp);
-    border-radius:9px;box-shadow:0 3px #050a1b,inset 0 2px #ffffff21;
-    background:linear-gradient(110deg,color-mix(in srgb,var(--lamp) 26%,#0b162e),#13224b 55%,#0f1a32);
-    padding-inline:6px 14px
-  }
-  #cabinet-room .cabinet-choice::before {
-    content:"";position:absolute;left:var(--cabinet-left);width:var(--cabinet-width);top:var(--cabinet-top);
-    bottom:19%;clip-path:var(--cabinet-shape)
-  }
-  #cabinet-room .cabinet-choice::after {content:"›";margin-left:auto;color:var(--lamp);font:900 32px/1 system-ui}
-  #cabinet-room .cabinet-choice:is(:active,:focus-visible) {outline:3px solid var(--lamp);outline-offset:0}
-  #cabinet-room .cabinet-choice span,#cabinet-room .cabinet-choice:is(:hover,:focus-visible,:active) span {
-    transform:none;position:static;flex:1 1 auto;min-width:0;max-width:none;width:auto;box-shadow:none;white-space:normal;
-    border:none;background:none;color:#fff9e8;font-size:clamp(19px,min(6.35vw,3.6dvh),32px);padding:0
-  }
-  #cabinet-room .cabinet-choice :is(.mode-art,.flight-emblem) {display:block;width:28%;height:86%;object-fit:contain;pointer-events:none}
-  #cabinet-room .cabinet-utilities {top:auto;bottom:max(10px,env(safe-area-inset-bottom));width:min(94vw,510px);right:auto}
-  #cabinet-room .cabinet-utilities button {flex:1}
-  #cabinet-room:is([data-zooming],[data-screen-open]) .cabinet-picks {visibility:hidden}
-}
 @media(min-width:600px) and (max-height:540px) {
   #splash-crt #lobby .matchbar .friendly-setup button {padding-inline:4px;min-width:44px}
   #splash-crt #lobby .matchbar .play-options button {padding-inline:6px}
@@ -1008,122 +786,62 @@ body.cabinet-menu-active { background-color: #111215; }
   #splash-crt #lobby #cards.guests .card-label{font-size:13px;line-height:1}
 }
 
-/* Five printed covers. The backing wall stays mounted for the cabinet camera. */
-#cabinet-room .paper-library[hidden],#cabinet-room[data-screen-open] .paper-library,
-#cabinet-room [data-library-view][hidden] {display:none}
-#cabinet-room .paper-library {
-  position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;justify-content:safe center;overflow:auto;
-  padding:max(10px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
-  background:repeating-linear-gradient(0deg,transparent 0 3px,#0001 3px 4px),
-    radial-gradient(ellipse at 50% 38%,#154767,#07223a 57%,#041321);
-  color:#fff0ce;--space:clamp(6px,1vw,16px);
-  --shelf:min(96vw,calc((100dvh - 136px)*2.86),1680px);
+/* The power-on sequence and the playable room share one set of monitor bounds. */
+:is(.cabinet-wall,.arcade-room) > :is(.cabinet-choice,.arcade-cabinet) {
+  position:absolute;display:block;left:var(--left);top:var(--top);width:var(--width);height:var(--height);
+  background:transparent;border:0;padding:0;margin:0;border-radius:4%;touch-action:manipulation;
 }
-.paper-masthead {
-  width:min(100%,var(--shelf));aspect-ratio:19;flex:none;
-  background:var(--paper-art) center top/130% 828% no-repeat;
+#cabinet-room .cabinet-choice:focus-visible {outline:3px solid #ffdc68;outline-offset:-3px}
+#cabinet-room[data-screen-open] .cabinet-wall {visibility:hidden}
+#cabinet-room[data-arriving] .cabinet-wall {visibility:visible}
+.cabinet-utilities {
+  position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));
+  display:flex;align-items:center;gap:10px
 }
-.paper-invite {
-  display:flex;align-items:center;gap:.8em;margin:clamp(10px,2.7dvh,32px) auto;
-  transform:none;text-shadow:0 2px #061327;font:900 clamp(16px,2.6vmin,28px)/1.1 system-ui,sans-serif;
-  letter-spacing:.11em;text-transform:uppercase;color:#ffedcb
+#cabinet-room .cabinet-utilities button {
+  display:grid;place-items:center;width:clamp(46px,6vmin,60px);aspect-ratio:1;padding:0;
+  color:#fff6d9;background:#051b2bdf;border:1px solid #72d9e7bd;border-radius:50%;
+  box-shadow:0 0 12px #49f6ff22,inset 0 0 10px #0ab9c428,0 3px 0 #030916;
+  font:900 29px/1 system-ui,sans-serif;touch-action:manipulation
 }
-.paper-invite::before,.paper-invite::after {content:"★";color:#ffb533;font-size:.72em}
-#cabinet-room .paper-shelf {
-  flex:none;width:min(100%,var(--shelf));display:grid;
-  grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--space);
-}
-#cabinet-room .paper-shelf .cabinet-picks {display:contents}
-#cabinet-room .paper-shelf .cabinet-choice {
-  position:relative;inset:auto;display:block;clip-path:none;aspect-ratio:430/625;
-  width:100%;height:auto;min-width:0;min-height:0;align-self:center;
-  padding:0;border:0;border-radius:1px;outline:2px solid #ffe7bc;
-  background:var(--paper-art) var(--paper-x) 95.5% / 505.12% 115.84% no-repeat;
-  box-shadow:0 6px 0 #0005,0 10px 22px #0006;touch-action:manipulation;
-}
-#cabinet-room .paper-shelf .cabinet-choice::before,
-#cabinet-room .paper-shelf .cabinet-choice::after,
-#cabinet-room .paper-shelf .cabinet-choice svg {display:none}
-#cabinet-room .paper-shelf .cabinet-choice span {
-  position:absolute;inset:0;width:1px;height:1px;min-width:0;min-height:0;overflow:hidden;
-  clip-path:inset(50%);padding:0;border:0;transform:none
-}
-#cabinet-room .paper-shelf .cabinet-choice:focus-visible,
-#cabinet-room .paper-shelf .cabinet-choice:active {
-  outline:4px solid #ffca37;z-index:2;box-shadow:0 0 0 7px #061425,0 0 26px #ffb13488
-}
-@media (hover:hover) {
-  #cabinet-room .paper-shelf .cabinet-choice:hover{outline:4px solid #ffca37;z-index:1}
-}
-@media (prefers-reduced-motion:no-preference){
-  #cabinet-room .paper-shelf .cabinet-choice {transition:transform .15s ease}
-  #cabinet-room .paper-shelf .cabinet-choice:focus-visible{transform:translateY(-4px)}
-  #cabinet-room .paper-shelf .cabinet-choice:active{transform:scale(.97)}
-}
-#cabinet-room .paper-shelf .cabinet-utilities {
-  position:static;grid-column:1/-1;display:flex;justify-content:center;
-  margin-top:clamp(9px,3dvh,34px);gap:clamp(8px,1.5vw,20px);width:auto
-}
-#cabinet-room .paper-shelf .cabinet-utilities button {
-  background:#0b2943;border:1px solid #9fb4be;color:#ffefcf;
-  border-radius:5px;box-shadow:0 3px #020e1e;flex:0 1 160px;
-  font:800 clamp(15px,1.55vw,20px)/1.1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;padding-inline:6px
-}
-#cabinet-room .paper-shelf .cabinet-utilities button:is(:active,:hover,:focus-visible){
-  background:#ffcb43;color:#0b2235
-}
-/* The live region announces the result; the retry label belongs on the same tap target. */
-#cabinet-room .cabinet-status {clip-path:inset(50%);pointer-events:none}
-#cabinet-room .kart-progress {display:none}
-#cabinet-room[data-kart-status] .kart-progress {
-  display:grid;place-items:center;position:absolute;inset:0;z-index:2;
-  background:#091a31db;color:#ffdc74;font:800 clamp(14px,2vw,24px)/1.1 system-ui;
-  pointer-events:none
-}
-#cabinet-room[data-kart-status] {--kart-message:"Opening…"}
-#cabinet-room[data-kart-status="Try again"] {--kart-message:"Try again"}
-#cabinet-room .kart-progress::after {content:var(--kart-message)}
-@media (max-aspect-ratio:4/5) and (max-width:740px) {
-  #cabinet-room[data-kart-status] .cabinet-wall .kart-progress {position:static;background:none;flex:1}
-  #cabinet-room[data-kart-status] .cabinet-wall [data-cabinet=kart] span {display:none}
-}
-#cabinet-room .cabinet-choice[data-cabinet=fight] span {font-size:clamp(11px,1.83cqw,23px)}
-@media (max-aspect-ratio:4/5) and (max-width:740px) {
-  #cabinet-room .cabinet-choice[data-cabinet=fight] span {font-size:clamp(15px,4.6vw,24px)}
-  #cabinet-room>.cabinet-utilities {gap:5px}
-  #cabinet-room>.cabinet-utilities button {padding-inline:3px;font-size:13px}
-}
-@media (max-aspect-ratio:1/1) {
-  #cabinet-room .paper-library {--shelf:min(91vw,calc((100dvh - 118px)*.46));--space:clamp(9px,1.6dvh,18px)}
-  .paper-masthead {width:96%;background-size:170% 828%;aspect-ratio:14.52}
-  .paper-invite {margin:1.65dvh auto;font-size:clamp(15px,2.25dvh,24px)}
-  #cabinet-room .paper-shelf {grid-template-columns:repeat(2,minmax(0,1fr))}
-  #cabinet-room .paper-shelf .cabinet-utilities {
-    grid-column:2;flex-direction:column;gap:clamp(6px,1.2dvh,14px);margin:0;
-  }
-  #cabinet-room .paper-shelf .cabinet-utilities button {flex:1 0 44px;max-height:72px;padding:0 4px;font-size:clamp(14px,1.95dvh,21px)}
-}
-@media (orientation:landscape) and (max-height:480px) {
-  #cabinet-room .paper-library {--shelf:min(95vw,calc((100dvh - 106px)*2.96));--space:7px}
-  .paper-invite {margin:7px auto;font-size:14px}
-  #cabinet-room .paper-shelf .cabinet-utilities {margin-top:4px}
-}
+#cabinet-room .cabinet-utilities button:is(:focus-visible,:active){color:#10223a;background:#ffe285}
+#cabinet-room[data-zooming] .cabinet-utilities {visibility:hidden}
+#cabinet-room[data-zooming] button {pointer-events:none}
 
-#cabinet-room>.cabinet-utilities svg {display:none}
-#cabinet-room .paper-shelf .cabinet-utilities svg {color:#ffc043;flex:none}
-#cabinet-room .paper-shelf .cabinet-utilities button:is(:active,:hover,:focus-visible) svg {color:inherit}
-@media (orientation:portrait) and (max-height:730px) {
-  #cabinet-room .paper-shelf .cabinet-utilities svg {display:none}
+#cabinet-room[data-zooming] .cabinet-choice {outline:0}
+#cabinet-room .cabinet-status {clip-path:inset(50%);pointer-events:none}
+#cabinet-room[data-kart-status] [data-cabinet=kart]::after {
+  content:attr(data-message);position:absolute;left:0;bottom:10%;width:100%;min-height:44px;border-radius:6px;
+  display:grid;place-items:center;color:#ffe08d;background:#041323ec;
+  font:800 clamp(12px,1.7cqw,24px)/1 system-ui
 }
-@media (orientation:portrait) and (min-width:600px) {
-  #cabinet-room .paper-library {--shelf:min(93vw,calc((100dvh - 168px)*1.03))}
-  #cabinet-room .paper-shelf {grid-template-columns:repeat(3,minmax(0,1fr))}
-  #cabinet-room .paper-shelf .cabinet-utilities {grid-column:3}
+#cabinet-room[data-kart-status="Try again"] [data-cabinet=kart]::after {content:'Try again'}
+#cabinet-room[data-kart-status="Opening…"] [data-cabinet=kart]::after {content:'Opening…'}
+/* Rehang the same artwork in two banks on tall screens. Each cabinet remains one button. */
+@media(max-aspect-ratio:9/10) {
+  #cabinet-room,#arcade-entry-shot {background:radial-gradient(ellipse at top,#0b2541,#030913 65%)}
+  :is(#cabinet-room,#arcade-entry-shot) :is(.cabinet-wall,.arcade-room) {
+    width:min(100vw,60dvh);aspect-ratio:940/1500;
+    background:var(--room-image) center top/154.04% auto no-repeat;
+  }
+  :is(.cabinet-wall,.arcade-room)>.room-painting {visibility:hidden}
+  :is(.cabinet-wall,.arcade-room)::before {
+    content:"";position:absolute;inset:15.74% 0 0;background:linear-gradient(#041324,#060812 48%,#122236 51%,#030710 62%)
+  }
+  :is(.cabinet-wall,.arcade-room) > :is(.cabinet-choice,.arcade-cabinet) {
+    left:var(--mobile-left);top:var(--mobile-top);width:var(--mobile-w);height:var(--mobile-h);
+    background:var(--room-image) var(--crop-x) var(--crop-y)/var(--crop-w) var(--crop-h) no-repeat;
+    border-radius:2%;box-shadow:0 6px 14px #01030b
+  }
+  .cabinet-choice,.arcade-cabinet {clip-path:inset(0 round 5px)}
+  .cabinet-utilities {left:max(6px,env(safe-area-inset-left));right:max(6px,env(safe-area-inset-right));
+    top:max(5px,env(safe-area-inset-top));justify-content:space-between;pointer-events:none}
+  #cabinet-room .cabinet-utilities button {pointer-events:auto}
 }
+#cabinet-room[data-arriving] {z-index:90000}
 
 </style>
-<script defer src="./launcher-54dfbf4201c63566fc7d.js"></script>
+<script defer src="./launcher-2054629938c41bcb404d.js"></script>
 </head>
 <body class="arcade-exterior-active">
 <div id="arcade-studio-card" aria-hidden="true">
@@ -1151,109 +869,9 @@ body.cabinet-menu-active { background-color: #111215; }
 }
 .cabinet-wall img { display: block; width: 100%; height: auto; }
 .cabinet-wall, .arcade-room { container-type: inline-size; }
-.sirocco-face, .sirocco-marquee {
-  position: absolute;
-  pointer-events: none;
-  overflow: hidden;
-}
-.sirocco-face {
-  left: 82.55%; top: 42.55%; width: 9.4%; height: 9.05%;
-  background: #20190f;
-  clip-path: polygon(0 4%, 94% 0, 100% 94%, 6% 100%);
-}
-.sirocco-face img { width: 100%; height: 100%; object-fit: cover; }
-.sirocco-face::after {
-  content: ""; position: absolute; inset: 0;
-  background: repeating-linear-gradient(0deg, transparent 0 2px, #381b081f 2px 3px);
-  box-shadow: inset 0 0 .6cqw .2cqw #160e13;
-}
-.sirocco-marquee {
-  left: 82.55%; top: 34.47%; width: 11.5%; height: 4.2%;
-  display: grid; place-items: center;
-  transform: skewX(3deg) rotate(-1deg);
-  background: linear-gradient(168deg, #251829 36%, #743c25 82%, #281425 83%);
-  border-block: 1px solid #a56f44;
-  color: #ffdb94; text-shadow: 1px 1px #4a1513, 0 0 .3em #e17735;
-  font: italic 900 1.27cqw/1 system-ui, sans-serif; letter-spacing: -.035em;
-}
 #sirocco-screen { position: fixed; inset: 0; z-index: 3100; background: #211a12; }
 #sirocco-screen[hidden] { display: none; }
 #sirocco-screen iframe { display: block; width: 100%; height: 100%; border: 0; }
-.cabinet-choice {
-  position: absolute;
-  top: var(--cabinet-top);
-  left: var(--cabinet-left);
-  width: var(--cabinet-width);
-  bottom: 19%;
-  min-height: 44px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: #fff5d6;
-  touch-action: manipulation;
-  cursor: pointer;
-  clip-path: var(--cabinet-shape, inset(0));
-}
-.cabinet-choice[data-cabinet="kart"] {
-  --cabinet-left: 4.5%; --cabinet-width: 18.5%; --cabinet-top: 33%;
-  --cabinet-shape: polygon(7% 0, 74% 0, 100% 13%, 100% 94%, 79% 100%, 0 100%, 0 53%, 13% 15%);
-}
-.cabinet-choice[data-cabinet="moto"] {
-  --cabinet-left: 24.8%; --cabinet-width: 14.8%; --cabinet-top: 34%;
-  --cabinet-shape: polygon(8% 0, 89% 0, 100% 14%, 100% 100%, 0 100%, 0 42%, 8% 17%);
-}
-.cabinet-choice[data-cabinet="fight"] {
-  --cabinet-left: 40.7%; --cabinet-width: 19%; --cabinet-top: 22%;
-  --cabinet-shape: polygon(3% 0, 96% 0, 96% 45%, 100% 60%, 100% 100%, 0 100%, 0 57%, 3% 45%);
-}
-.cabinet-choice[data-cabinet="airmail"] {
-  --cabinet-left: 61%; --cabinet-width: 15.5%; --cabinet-top: 33.5%;
-  --cabinet-shape: polygon(11% 0, 91% 0, 96% 49%, 100% 55%, 100% 100%, 5% 100%, 0 89%, 0 14%);
-}
-.cabinet-choice[data-cabinet="sirocco"] {
-  --cabinet-left: 78.25%; --cabinet-width: 18%; --cabinet-top: 33%;
-  --cabinet-shape: polygon(18% 0, 92% 0, 92% 40%, 100% 48%, 100% 100%, 0 100%, 0 15%);
-}
-.cabinet-choice span {
-  position: absolute;
-  left: 50%;
-  bottom: 1%;
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: 106%;
-  padding: .35em .65em;
-  border-radius: 3px;
-  background: #121222e8;
-  font: 700 clamp(10px, 1.8vw, 16px)/1.2 system-ui, sans-serif;
-  box-shadow: 0 1px 7px #000b;
-  pointer-events: none;
-  opacity: 0;
-}
-.cabinet-choice:hover, .cabinet-choice:focus-visible {
-  outline: 2px solid #fff2be;
-  outline-offset: -3px;
-  background: #ffd45314;
-}
-.cabinet-choice:hover span, .cabinet-choice:focus-visible span { opacity: 1; }
-@media (hover: none) {
-  .cabinet-choice span {
-    opacity: 1;
-    font-size: clamp(12px, 1.8vw, 16px);
-    text-wrap: balance;
-  }
-}
-#cabinet-room[data-zooming] button { pointer-events: none; }
-#cabinet-room[data-zooming] .cabinet-choice span,
-#cabinet-room[data-zooming] .cabinet-utilities { visibility: hidden; }
-.cabinet-utilities {
-  position: absolute;
-  right: max(12px, env(safe-area-inset-right));
-  top: max(12px, env(safe-area-inset-top));
-  display: flex;
-  gap: 8px;
-}
 .cabinet-utilities button, .cabinet-room-return {
   min-height: 44px;
   padding: 0 12px;
@@ -1317,18 +935,6 @@ body.cabinet-menu-active { background-color: #111215; }
   .cabinet-choice:focus-visible { outline: 2px solid Highlight; }
 }
 
-.splash-attract {
-  position: absolute;
-  left: 44.54%;
-  top: 36.19%;
-  width: 10.92%;
-  height: 12.52%;
-  overflow: hidden;
-  border-radius: 12% / 11%;
-  background: #081320;
-  pointer-events: none;
-}
-.splash-attract img { display: block; width: 100%; height: 100%; }
 #cabinet-room[data-screen-open] {
   z-index: 0;
   pointer-events: none;
@@ -1683,23 +1289,7 @@ body.cabinet-menu-active { background-color: #111215; }
 @media (forced-colors: active) {
 }
 
-/* Cabinet marquees stay legible without mouse hover. */
-#cabinet-room .cabinet-choice {--lamp:#8abaff}
-#cabinet-room [data-cabinet=moto]{--lamp:#ff9c4d}
-#cabinet-room [data-cabinet=fight]{--lamp:#20f6ea}
-#cabinet-room [data-cabinet=airmail]{--lamp:#ff9cea}
-#cabinet-room [data-cabinet=sirocco]{--lamp:#ffd375}
-#cabinet-room .cabinet-choice span {
-  opacity:1;display:flex;align-items:center;justify-content:center;bottom:1.5%;
-  min-height:clamp(29px,4cqw,49px);width:14cqw;min-width:72%;max-width:95%;padding:.25em .2em;
-  white-space:pre-line;text-align:center;
-  font:italic 900 clamp(14px,2.3cqw,30px)/1 var(--display,Impact,sans-serif);
-  color:#fff7e2;letter-spacing:.02em;text-transform:uppercase;
-  background:linear-gradient(#273462f5,#080e29);border:1px solid var(--lamp);border-bottom:3px solid var(--lamp);
-  border-radius:6px;box-shadow:0 2px 12px #050510,0 0 10px color-mix(in srgb,var(--lamp) 40%,transparent);
-}
-#cabinet-room .cabinet-choice:is(:hover,:focus-visible,:active) span {background:var(--lamp);color:#070e24}
-.cabinet-utilities button,.splash-home-controls .splash-home-back {background:var(--ub-plastic);border-color:#819acd;box-shadow:var(--ub-depth)}
+.splash-home-controls .splash-home-back {background:var(--ub-plastic);border-color:#819acd;box-shadow:var(--ub-depth)}
 #splash-crt #lobby .topbar .brand {grid-template-columns:minmax(0,1fr);padding:0;max-width:30%}
 #splash-crt #lobby .topbar .brand img.splash-wordmark{width:100%;max-width:clamp(140px,24cqw,242px)}
 #splash-crt #lobby .topbar{display:flex;justify-content:space-between;align-items:center}
@@ -1736,46 +1326,6 @@ body.cabinet-menu-active { background-color: #111215; }
   #splash-crt #lobby #cards .card-label {font-size:14px}
   #splash-crt #lobby #pick-status {position:static;clip-path:none;width:auto;height:auto;display:block}
 }
-/* On portrait phones the illustrated wall and its five large game buttons share a single set of targets. */
-.cabinet-picks{display:contents}
-.cabinet-picks button .mode-art,.cabinet-picks .flight-emblem {display:none}
-@media (max-aspect-ratio:4/5) and (max-width:740px) {
-  #cabinet-room {
-    --room-h:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-    --wall-h:min(75vw,calc(var(--room-h) * .405));
-    --rack: min(100vw,calc(var(--wall-h) * 1.333333));
-    background:linear-gradient(#080b18 24%,#132042 55%,#080e21);
-    padding-top:env(safe-area-inset-top)
-  }
-  #cabinet-room .cabinet-wall {width:var(--rack);height:var(--wall-h);align-self:start;aspect-ratio:auto}
-  #cabinet-room .cabinet-wall>img {height:100%}
-  #cabinet-room .cabinet-picks {
-    display:grid;gap:clamp(5px,1dvh,10px);height:calc(var(--room-h) - var(--wall-h) - 69px);
-    width:min(94vw,510px);margin-inline:calc((100% - min(94vw,510px))/2);
-    padding-block:5px;grid-template-rows:repeat(5,minmax(0,1fr))
-  }
-  #cabinet-room .cabinet-choice {
-    clip-path:none;position:static;display:flex;align-items:center;width:100%;height:100%;min-height:0;gap:8px;
-    border:1px solid color-mix(in srgb,var(--lamp) 61%,#203565);border-left:6px solid var(--lamp);
-    border-radius:9px;box-shadow:0 3px #050a1b,inset 0 2px #ffffff21;
-    background:linear-gradient(110deg,color-mix(in srgb,var(--lamp) 26%,#0b162e),#13224b 55%,#0f1a32);
-    padding-inline:6px 14px
-  }
-  #cabinet-room .cabinet-choice::before {
-    content:"";position:absolute;left:var(--cabinet-left);width:var(--cabinet-width);top:var(--cabinet-top);
-    bottom:19%;clip-path:var(--cabinet-shape)
-  }
-  #cabinet-room .cabinet-choice::after {content:"›";margin-left:auto;color:var(--lamp);font:900 32px/1 system-ui}
-  #cabinet-room .cabinet-choice:is(:active,:focus-visible) {outline:3px solid var(--lamp);outline-offset:0}
-  #cabinet-room .cabinet-choice span,#cabinet-room .cabinet-choice:is(:hover,:focus-visible,:active) span {
-    transform:none;position:static;flex:1 1 auto;min-width:0;max-width:none;width:auto;box-shadow:none;white-space:normal;
-    border:none;background:none;color:#fff9e8;font-size:clamp(19px,min(6.35vw,3.6dvh),32px);padding:0
-  }
-  #cabinet-room .cabinet-choice :is(.mode-art,.flight-emblem) {display:block;width:28%;height:86%;object-fit:contain;pointer-events:none}
-  #cabinet-room .cabinet-utilities {top:auto;bottom:max(10px,env(safe-area-inset-bottom));width:min(94vw,510px);right:auto}
-  #cabinet-room .cabinet-utilities button {flex:1}
-  #cabinet-room:is([data-zooming],[data-screen-open]) .cabinet-picks {visibility:hidden}
-}
 @media(min-width:600px) and (max-height:540px) {
   #splash-crt #lobby .matchbar .friendly-setup button {padding-inline:4px;min-width:44px}
   #splash-crt #lobby .matchbar .play-options button {padding-inline:6px}
@@ -1783,119 +1333,59 @@ body.cabinet-menu-active { background-color: #111215; }
   #splash-crt #lobby #cards.guests .card-label{font-size:13px;line-height:1}
 }
 
-/* Five printed covers. The backing wall stays mounted for the cabinet camera. */
-#cabinet-room .paper-library[hidden],#cabinet-room[data-screen-open] .paper-library,
-#cabinet-room [data-library-view][hidden] {display:none}
-#cabinet-room .paper-library {
-  position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;justify-content:safe center;overflow:auto;
-  padding:max(10px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
-  background:repeating-linear-gradient(0deg,transparent 0 3px,#0001 3px 4px),
-    radial-gradient(ellipse at 50% 38%,#154767,#07223a 57%,#041321);
-  color:#fff0ce;--space:clamp(6px,1vw,16px);
-  --shelf:min(96vw,calc((100dvh - 136px)*2.86),1680px);
+/* The power-on sequence and the playable room share one set of monitor bounds. */
+:is(.cabinet-wall,.arcade-room) > :is(.cabinet-choice,.arcade-cabinet) {
+  position:absolute;display:block;left:var(--left);top:var(--top);width:var(--width);height:var(--height);
+  background:transparent;border:0;padding:0;margin:0;border-radius:4%;touch-action:manipulation;
 }
-.paper-masthead {
-  width:min(100%,var(--shelf));aspect-ratio:19;flex:none;
-  background:var(--paper-art) center top/130% 828% no-repeat;
+#cabinet-room .cabinet-choice:focus-visible {outline:3px solid #ffdc68;outline-offset:-3px}
+#cabinet-room[data-screen-open] .cabinet-wall {visibility:hidden}
+#cabinet-room[data-arriving] .cabinet-wall {visibility:visible}
+.cabinet-utilities {
+  position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));
+  display:flex;align-items:center;gap:10px
 }
-.paper-invite {
-  display:flex;align-items:center;gap:.8em;margin:clamp(10px,2.7dvh,32px) auto;
-  transform:none;text-shadow:0 2px #061327;font:900 clamp(16px,2.6vmin,28px)/1.1 system-ui,sans-serif;
-  letter-spacing:.11em;text-transform:uppercase;color:#ffedcb
+#cabinet-room .cabinet-utilities button {
+  display:grid;place-items:center;width:clamp(46px,6vmin,60px);aspect-ratio:1;padding:0;
+  color:#fff6d9;background:#051b2bdf;border:1px solid #72d9e7bd;border-radius:50%;
+  box-shadow:0 0 12px #49f6ff22,inset 0 0 10px #0ab9c428,0 3px 0 #030916;
+  font:900 29px/1 system-ui,sans-serif;touch-action:manipulation
 }
-.paper-invite::before,.paper-invite::after {content:"★";color:#ffb533;font-size:.72em}
-#cabinet-room .paper-shelf {
-  flex:none;width:min(100%,var(--shelf));display:grid;
-  grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--space);
-}
-#cabinet-room .paper-shelf .cabinet-picks {display:contents}
-#cabinet-room .paper-shelf .cabinet-choice {
-  position:relative;inset:auto;display:block;clip-path:none;aspect-ratio:430/625;
-  width:100%;height:auto;min-width:0;min-height:0;align-self:center;
-  padding:0;border:0;border-radius:1px;outline:2px solid #ffe7bc;
-  background:var(--paper-art) var(--paper-x) 95.5% / 505.12% 115.84% no-repeat;
-  box-shadow:0 6px 0 #0005,0 10px 22px #0006;touch-action:manipulation;
-}
-#cabinet-room .paper-shelf .cabinet-choice::before,
-#cabinet-room .paper-shelf .cabinet-choice::after,
-#cabinet-room .paper-shelf .cabinet-choice svg {display:none}
-#cabinet-room .paper-shelf .cabinet-choice span {
-  position:absolute;inset:0;width:1px;height:1px;min-width:0;min-height:0;overflow:hidden;
-  clip-path:inset(50%);padding:0;border:0;transform:none
-}
-#cabinet-room .paper-shelf .cabinet-choice:focus-visible,
-#cabinet-room .paper-shelf .cabinet-choice:active {
-  outline:4px solid #ffca37;z-index:2;box-shadow:0 0 0 7px #061425,0 0 26px #ffb13488
-}
-@media (hover:hover) {
-  #cabinet-room .paper-shelf .cabinet-choice:hover{outline:4px solid #ffca37;z-index:1}
-}
-@media (prefers-reduced-motion:no-preference){
-  #cabinet-room .paper-shelf .cabinet-choice {transition:transform .15s ease}
-  #cabinet-room .paper-shelf .cabinet-choice:focus-visible{transform:translateY(-4px)}
-  #cabinet-room .paper-shelf .cabinet-choice:active{transform:scale(.97)}
-}
-#cabinet-room .paper-shelf .cabinet-utilities {
-  position:static;grid-column:1/-1;display:flex;justify-content:center;
-  margin-top:clamp(9px,3dvh,34px);gap:clamp(8px,1.5vw,20px);width:auto
-}
-#cabinet-room .paper-shelf .cabinet-utilities button {
-  background:#0b2943;border:1px solid #9fb4be;color:#ffefcf;
-  border-radius:5px;box-shadow:0 3px #020e1e;flex:0 1 160px;
-  font:800 clamp(15px,1.55vw,20px)/1.1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;padding-inline:6px
-}
-#cabinet-room .paper-shelf .cabinet-utilities button:is(:active,:hover,:focus-visible){
-  background:#ffcb43;color:#0b2235
-}
-/* The live region announces the result; the retry label belongs on the same tap target. */
-#cabinet-room .cabinet-status {clip-path:inset(50%);pointer-events:none}
-#cabinet-room .kart-progress {display:none}
-#cabinet-room[data-kart-status] .kart-progress {
-  display:grid;place-items:center;position:absolute;inset:0;z-index:2;
-  background:#091a31db;color:#ffdc74;font:800 clamp(14px,2vw,24px)/1.1 system-ui;
-  pointer-events:none
-}
-#cabinet-room[data-kart-status] {--kart-message:"Opening…"}
-#cabinet-room[data-kart-status="Try again"] {--kart-message:"Try again"}
-#cabinet-room .kart-progress::after {content:var(--kart-message)}
-@media (max-aspect-ratio:4/5) and (max-width:740px) {
-  #cabinet-room[data-kart-status] .cabinet-wall .kart-progress {position:static;background:none;flex:1}
-  #cabinet-room[data-kart-status] .cabinet-wall [data-cabinet=kart] span {display:none}
-}
-#cabinet-room .cabinet-choice[data-cabinet=fight] span {font-size:clamp(11px,1.83cqw,23px)}
-@media (max-aspect-ratio:4/5) and (max-width:740px) {
-  #cabinet-room .cabinet-choice[data-cabinet=fight] span {font-size:clamp(15px,4.6vw,24px)}
-  #cabinet-room>.cabinet-utilities {gap:5px}
-  #cabinet-room>.cabinet-utilities button {padding-inline:3px;font-size:13px}
-}
-@media (max-aspect-ratio:1/1) {
-  #cabinet-room .paper-library {--shelf:min(91vw,calc((100dvh - 118px)*.46));--space:clamp(9px,1.6dvh,18px)}
-  .paper-masthead {width:96%;background-size:170% 828%;aspect-ratio:14.52}
-  .paper-invite {margin:1.65dvh auto;font-size:clamp(15px,2.25dvh,24px)}
-  #cabinet-room .paper-shelf {grid-template-columns:repeat(2,minmax(0,1fr))}
-  #cabinet-room .paper-shelf .cabinet-utilities {
-    grid-column:2;flex-direction:column;gap:clamp(6px,1.2dvh,14px);margin:0;
-  }
-  #cabinet-room .paper-shelf .cabinet-utilities button {flex:1 0 44px;max-height:72px;padding:0 4px;font-size:clamp(14px,1.95dvh,21px)}
-}
-@media (orientation:landscape) and (max-height:480px) {
-  #cabinet-room .paper-library {--shelf:min(95vw,calc((100dvh - 106px)*2.96));--space:7px}
-  .paper-invite {margin:7px auto;font-size:14px}
-  #cabinet-room .paper-shelf .cabinet-utilities {margin-top:4px}
-}
+#cabinet-room .cabinet-utilities button:is(:focus-visible,:active){color:#10223a;background:#ffe285}
+#cabinet-room[data-zooming] .cabinet-utilities {visibility:hidden}
+#cabinet-room[data-zooming] button {pointer-events:none}
 
-#cabinet-room>.cabinet-utilities svg {display:none}
-#cabinet-room .paper-shelf .cabinet-utilities svg {color:#ffc043;flex:none}
-#cabinet-room .paper-shelf .cabinet-utilities button:is(:active,:hover,:focus-visible) svg {color:inherit}
-@media (orientation:portrait) and (max-height:730px) {
-  #cabinet-room .paper-shelf .cabinet-utilities svg {display:none}
+#cabinet-room[data-zooming] .cabinet-choice {outline:0}
+#cabinet-room .cabinet-status {clip-path:inset(50%);pointer-events:none}
+#cabinet-room[data-kart-status] [data-cabinet=kart]::after {
+  content:attr(data-message);position:absolute;left:0;bottom:10%;width:100%;min-height:44px;border-radius:6px;
+  display:grid;place-items:center;color:#ffe08d;background:#041323ec;
+  font:800 clamp(12px,1.7cqw,24px)/1 system-ui
 }
-@media (orientation:portrait) and (min-width:600px) {
-  #cabinet-room .paper-library {--shelf:min(93vw,calc((100dvh - 168px)*1.03))}
-  #cabinet-room .paper-shelf {grid-template-columns:repeat(3,minmax(0,1fr))}
-  #cabinet-room .paper-shelf .cabinet-utilities {grid-column:3}
+#cabinet-room[data-kart-status="Try again"] [data-cabinet=kart]::after {content:'Try again'}
+#cabinet-room[data-kart-status="Opening…"] [data-cabinet=kart]::after {content:'Opening…'}
+/* Rehang the same artwork in two banks on tall screens. Each cabinet remains one button. */
+@media(max-aspect-ratio:9/10) {
+  #cabinet-room,#arcade-entry-shot {background:radial-gradient(ellipse at top,#0b2541,#030913 65%)}
+  :is(#cabinet-room,#arcade-entry-shot) :is(.cabinet-wall,.arcade-room) {
+    width:min(100vw,60dvh);aspect-ratio:940/1500;
+    background:var(--room-image) center top/154.04% auto no-repeat;
+  }
+  :is(.cabinet-wall,.arcade-room)>.room-painting {visibility:hidden}
+  :is(.cabinet-wall,.arcade-room)::before {
+    content:"";position:absolute;inset:15.74% 0 0;background:linear-gradient(#041324,#060812 48%,#122236 51%,#030710 62%)
+  }
+  :is(.cabinet-wall,.arcade-room) > :is(.cabinet-choice,.arcade-cabinet) {
+    left:var(--mobile-left);top:var(--mobile-top);width:var(--mobile-w);height:var(--mobile-h);
+    background:var(--room-image) var(--crop-x) var(--crop-y)/var(--crop-w) var(--crop-h) no-repeat;
+    border-radius:2%;box-shadow:0 6px 14px #01030b
+  }
+  .cabinet-choice,.arcade-cabinet {clip-path:inset(0 round 5px)}
+  .cabinet-utilities {left:max(6px,env(safe-area-inset-left));right:max(6px,env(safe-area-inset-right));
+    top:max(5px,env(safe-area-inset-top));justify-content:space-between;pointer-events:none}
+  #cabinet-room .cabinet-utilities button {pointer-events:auto}
 }
+#cabinet-room[data-arriving] {z-index:90000}
 </style>
   <template id="flight-menu-theme"><style>/* Cabinet-only controls for the embedded flight game. Keep its amber hangar. */
 #report {width:min(92vw,690px);background:linear-gradient(120deg,#33251cf7,#130f12f7);border:1px solid #cf9964;border-radius:13px;box-shadow:0 12px 42px #0009;padding:clamp(12px,3vmin,26px)}
@@ -1936,41 +1426,16 @@ body:not([data-phase=parked]) #flight-arcade-back,body:has(#overlay:not([hidden]
 </style></template>
   <section id="cabinet-room" aria-label="Uncle Benny’s Arcade game selection" tabindex="-1">
     <div class="cabinet-wall">
-      <img src="./storefront-1fe2adf9d8e00ba2243072796e51065699ac14374770ae02f8d214b925e572e3.webp" width="1448" height="1086" alt="">
-      <div class="sirocco-face" aria-hidden="true"><img src="./storefront-a745db2d459cd4308b75862292c15c5a158d49d797573a1ed7da2dde6dd24e3a.webp" alt=""></div>
-      <b class="sirocco-marquee" aria-hidden="true">SIROCCO RUN</b>
-      <div class="cabinet-picks">
-        <button type="button" class="cabinet-choice" data-cabinet="kart"><b class="kart-progress" aria-hidden="true"></b><span>Kart&#10;Racing</span></button>
-        <button type="button" class="cabinet-choice" data-cabinet="moto"><span>Moto&#10;Rally</span></button>
-        <button type="button" class="cabinet-choice" data-cabinet="fight" aria-label="Super Splash Bros &amp; Sisters"><span>Super Splash&#10;Bros &amp; Sisters</span></button>
-        <button type="button" class="cabinet-choice" data-cabinet="airmail"><span>Parachute&#10;Plunge</span></button>
-        <button type="button" class="cabinet-choice" data-cabinet="sirocco">
-          <svg class="flight-emblem" viewBox="0 0 220 108" aria-hidden="true">
-            <circle cx="122" cy="52" r="41" fill="#ff9249"/>
-            <path d="M82 39h80M80 51h85M81 64h81M87 77h72M95 87h55" stroke="#763550" stroke-width="4"/>
-            <path d="M25 71l43-15M12 87l60-21M44 90l33-13" stroke="#ffd780" stroke-width="3" stroke-linecap="round"/>
-            <g stroke="#160e28" stroke-width="4" stroke-linejoin="round">
-              <path d="M116 48L48 18l15 20 38 21-36 3-22-12 10 24 87-13 45-22-44-4z" fill="#e48a49"/>
-              <path d="M62 68l87-33q20-3 36 4l-51 26-73 10z" fill="#ffd27d"/>
-              <path d="M99 59l46 1-69 33-20 1z" fill="#fbaa52"/>
-              <path d="M123 42q7-21 30-16l13 9-28 9z" fill="#86ebf7"/>
-            </g>
-            <path d="M139 30l6 9M99 64l-28 24M109 65L86 85" stroke="#fff5ce" stroke-width="3"/>
-            <path d="M182 12l3 9 9 3-9 2-3 9-2-9-9-2 9-3zM193 62l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff4c7"/>
-          </svg>
-          <span>Sirocco&#10;Run</span>
-        </button>
-      </div>
-    </div>
-    <div class="paper-library" hidden>
-      <div class="paper-masthead" role="img" aria-label="Uncle Benny’s Arcade"></div>
-      <h1 class="paper-invite">Choose a game</h1>
-      <div class="paper-shelf"></div>
+      <img class="room-painting" width="1448" height="1086" alt="">
+      <button class="cabinet-choice" type="button" data-cabinet="kart" aria-label="Kart Racing"></button>
+      <button class="cabinet-choice" type="button" data-cabinet="moto" aria-label="Moto Rally"></button>
+      <button class="cabinet-choice" type="button" data-cabinet="fight" aria-label="Super Splash Bros &amp; Sisters"></button>
+      <button class="cabinet-choice" type="button" data-cabinet="airmail" aria-label="Parachute Plunge"></button>
+      <button class="cabinet-choice" type="button" data-cabinet="sirocco" aria-label="Sirocco Run"></button>
     </div>
     <nav class="cabinet-utilities" aria-label="Arcade options">
-      <button type="button" hidden data-library-view><svg width="22" height="22" aria-hidden="true"><use href="#mark-cabinet"/></svg><span>Cabinets</span></button>
-      <button type="button" data-room-utility="options"><svg width="22" height="22" aria-hidden="true"><use href="#mark-options"/></svg><span>Settings</span></button>
-      <button type="button" data-room-utility="help"><svg width="22" height="22" aria-hidden="true"><use href="#mark-help"/></svg><span>How to play</span></button>
+      <button type="button" data-room-utility="options" aria-label="Settings" title="Settings"><svg width="30" height="30" aria-hidden="true"><use href="#mark-options"/></svg></button>
+      <button type="button" data-room-utility="help" aria-label="How to play" title="How to play"><span aria-hidden="true">?</span></button>
     </nav>
     <p class="cabinet-status" role="status" hidden></p>
   </section>
@@ -2020,14 +1485,12 @@ body:not([data-phase=parked]) #flight-arcade-back,body:has(#overlay:not([hidden]
 </section>
 <div id="arcade-entry-shot" aria-hidden="true" hidden>
   <div class="arcade-room">
-    <img src="./storefront-1fe2adf9d8e00ba2243072796e51065699ac14374770ae02f8d214b925e572e3.webp" alt="" width="1448" height="1086" fetchpriority="low">
-    <div class="sirocco-face" aria-hidden="true"><img src="./storefront-a745db2d459cd4308b75862292c15c5a158d49d797573a1ed7da2dde6dd24e3a.webp" alt=""></div>
-    <b class="sirocco-marquee" aria-hidden="true">SIROCCO RUN</b>
-    <div class="arcade-cabinet" data-screen="kart"><i></i></div>
-    <div class="arcade-cabinet" data-screen="moto"><i></i></div>
-    <div class="arcade-cabinet" data-screen="splash"><i></i></div>
-    <div class="arcade-cabinet" data-screen="airmail"><i></i></div>
-    <div class="arcade-cabinet" data-screen="sirocco"><i></i></div>
+      <img class="room-painting" width="1448" height="1086" alt="">
+      <div class="arcade-cabinet" data-screen="kart"></div>
+      <div class="arcade-cabinet" data-screen="moto"></div>
+      <div class="arcade-cabinet" data-screen="fight"></div>
+      <div class="arcade-cabinet" data-screen="airmail"></div>
+      <div class="arcade-cabinet" data-screen="sirocco"></div>
   </div>
 </div>
 
