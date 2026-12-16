@@ -202,7 +202,7 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
 
 'use strict';
 (() => {
-  const release = {"id":"d68f0755ed8a7186d9df","builtAt":1797338972369,"shell":"shell-d68f0755ed8a7186d9df.html","payload":"cartridge-fc1e2fe36ce25da8b772843a7dd34c6005635a1cad06ed3225137814f0e7c5c6.bin","bytes":54286249,"digest":"fc1e2fe36ce25da8b772843a7dd34c6005635a1cad06ed3225137814f0e7c5c6","codec":"gzip","parts":[{"payload":"cartridge-53393030c08b9fa3b6c9c300923769506f1ba882773b5d13bd85708f0e20ee12.bin","digest":"53393030c08b9fa3b6c9c300923769506f1ba882773b5d13bd85708f0e20ee12","bytes":43326505},{"payload":"cartridge-630303d31b5d8f36a224c951fe6f009d9270d7af6d9c3011be4d0b1187d28d70.bin","digest":"630303d31b5d8f36a224c951fe6f009d9270d7af6d9c3011be4d0b1187d28d70","bytes":4600123},{"payload":"cartridge-17b0ffeebd7528d048c4df8f4e9860b9ee11729d13cdf2a1e61872bfd96e1a3a.bin","digest":"17b0ffeebd7528d048c4df8f4e9860b9ee11729d13cdf2a1e61872bfd96e1a3a","bytes":42368087}],"passwordAccess":{"v":1,"iterations":600000,"salt":"_8642n2zkkG0rabdI2rFrg","box":"yryRAs3zzESOXocOEhSuEMfvF1SPqBL8AhoPNmU4vhjTeNNuLVsV83QMX9kVLkpvfCIK0yXs1O_BqNAQ"}};
+  const release = {"id":"a230de33dcab4196224f","builtAt":1797458191159,"shell":"shell-a230de33dcab4196224f.html","payload":"cartridge-e0fd40ba4f962643801d0a724f1d7b03ca4c328bc8590f6725e16618ee40d7ab.bin","bytes":58430487,"digest":"e0fd40ba4f962643801d0a724f1d7b03ca4c328bc8590f6725e16618ee40d7ab","codec":"gzip","parts":[{"payload":"cartridge-53393030c08b9fa3b6c9c300923769506f1ba882773b5d13bd85708f0e20ee12.bin","digest":"53393030c08b9fa3b6c9c300923769506f1ba882773b5d13bd85708f0e20ee12","bytes":43326505},{"payload":"cartridge-630303d31b5d8f36a224c951fe6f009d9270d7af6d9c3011be4d0b1187d28d70.bin","digest":"630303d31b5d8f36a224c951fe6f009d9270d7af6d9c3011be4d0b1187d28d70","bytes":4600123},{"payload":"cartridge-b6fb9aa8991d5d34b53370c7abcede695af71b47bb684f37c23cea63ffb28eed.bin","digest":"b6fb9aa8991d5d34b53370c7abcede695af71b47bb684f37c23cea63ffb28eed","bytes":86015882}],"passwordAccess":{"v":1,"iterations":600000,"salt":"_8642n2zkkG0rabdI2rFrg","box":"yryRAs3zzESOXocOEhSuEMfvF1SPqBL8AhoPNmU4vhjTeNNuLVsV83QMX9kVLkpvfCIK0yXs1O_BqNAQ"}};
   const base = new URL('./', location.href);
   const scopePrefix = 'private-arcade:' + base.pathname + ':';
   const cacheName = scopePrefix + 'release-' + release.id;
@@ -1061,6 +1061,35 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
     wall.style.setProperty('--room-image','url("'+scenes.room+'")');
     for (const machine of wall.querySelectorAll('.arcade-cabinet,.cabinet-choice')) {
       const key = machine.dataset.cabinet || machine.dataset.screen;
+      if (key === 'airmail' && !machine.querySelector('.thread-sign')) {
+        const display=document.createElement('div');
+        display.className='thread-sign';
+        display.setAttribute('aria-hidden','true');
+        display.innerHTML=`<svg viewBox="0 0 230 525" width="100%" height="100%" preserveAspectRatio="none" style="display:block">
+          <defs>
+           <linearGradient id="thread-header" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#135267"/><stop offset=".5" stop-color="#093145"/><stop offset="1" stop-color="#051624"/></linearGradient>
+           <clipPath id="thread-glass"><path d="M43 121Q44 111 66 111L164 111Q181 112 182 129L185 201Q185 217 170 217L59 217Q41 217 41 200Z"/></clipPath>
+           <pattern id="thread-lines" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 1H3" stroke="#061621" opacity=".22"/></pattern>
+          </defs>
+          <rect x="35" y="16" width="170" height="55" rx="2" fill="url(#thread-header)" stroke="#b4703e" stroke-width="1.6"/>
+          <g font-family="Georgia,serif" text-anchor="middle" font-weight="bold" fill="#ffedba" stroke="#071729" stroke-width="1.75" paint-order="stroke">
+            <text x="120" y="28" font-size="12.5" letter-spacing="2.7" fill="#fcd19e">AT THE</text>
+            <text x="120" y="47.7" font-size="21" textLength="154" lengthAdjust="spacingAndGlyphs">MOUNTAINS</text>
+            <text x="120" y="66" font-size="18" textLength="151" lengthAdjust="spacingAndGlyphs">OF MADNESS</text>
+          </g>
+          <g clip-path="url(#thread-glass)">
+           <image x="40" y="110" width="146" height="108" preserveAspectRatio="xMidYMid slice"/>
+           <path d="M36 188H93L90 227H35ZM145 176H192V229H146Z" fill="#102733" stroke="#b9ffff" stroke-width="3"/>
+           <image x="65" y="128" width="63" height="63" preserveAspectRatio="xMidYMid meet"/>
+           <g fill="white" stroke="#befeee" stroke-width="1.8"><circle cx="131" cy="138" r="3"/><circle cx="149" cy="136" r="3"/><circle cx="165" cy="141" r="3"/></g>
+           <rect x="40" y="110" width="146" height="108" fill="url(#thread-lines)"/>
+          </g>
+        </svg>`;
+        display.style.cssText='position:absolute;inset:0;pointer-events:none;display:block';
+        const images=display.querySelectorAll('image');
+        images[0].setAttribute('href',scenes.glacier);images[1].setAttribute('href',scenes.dyer);
+        machine.append(display);
+      }
       if (key === 'sirocco' && flightMarquee && !machine.querySelector('.space-cowboy-marquee')) {
         machine.append(flightMarquee.cloneNode(true));
       }
@@ -1174,7 +1203,7 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
       kart: ['race-entry', '#race-screen', ['lobby','garage','pick']],
       moto: ['moto-entry', '#moto-screen', ['garage','picker']],
       fight: ['fight-entry', '#lobby', []],
-      airmail: ['parachute-entry', '#chute-screen', ['hangar','pick']],
+      airmail: ['expedition-entry', '#expedition-screen', []],
       sirocco: [null, '#sirocco-screen', []]
     };
     let activeScreen, fromButton, utilityOpen = false;
@@ -1374,7 +1403,7 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
         ['Kart Racing','Pick a track and a driver. Steer past rivals and grab crystals for surprises.'],
         ['Moto Rally','Pick a rider and bike. Finish races to earn credits and unlock new tracks.'],
         ['Super Splash Bros. & Sisters','Choose your fighters. Build up Bounce and knock your rivals off the stage.'],
-        ['Parachute Plunge','Steer through hoops and deliver the mail. Two players can team up or duel.'],
+        ['At the Mountains of Madness','Fly to Advance Camp and rest at the cot. Jump, dash and pulse through the ice caves. Spend plasma at Main Base.'],
         ['Space Cowboy','Choose a pilot. Try Flight School to learn the controls before your first mission.']
       ];
       const list=document.createDocumentFragment();
@@ -1388,7 +1417,7 @@ function createArcadeAudio({musicEnabled, effectsEnabled}) {
         list.append(row);
       }
       for(const rule of rules){
-        if(/^(Start match|Kart Racing|Moto Rally|Parachute Plunge|Sirocco Run|Space Cowboy)$/.test(rule.querySelector('strong')?.textContent))rule.remove();
+        if(/^(Start match|Kart Racing|Moto Rally|At the Mountains of Madness|Sirocco Run|Space Cowboy)$/.test(rule.querySelector('strong')?.textContent))rule.remove();
       }
       if(lead)lead.after(list);else panel.prepend(list);
       tab.click();
