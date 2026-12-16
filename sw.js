@@ -1,5 +1,5 @@
 'use strict';
-const release = {"id":"38f74b5c67ac492485b7","builtAt":1797462483247,"shell":"shell-38f74b5c67ac492485b7.html","payload":"cartridge-e0fd40ba4f962643801d0a724f1d7b03ca4c328bc8590f6725e16618ee40d7ab.bin","bytes":58430487,"digest":"e0fd40ba4f962643801d0a724f1d7b03ca4c328bc8590f6725e16618ee40d7ab","codec":"gzip","parts":[{"payload":"cartridge-53393030c08b9fa3b6c9c300923769506f1ba882773b5d13bd85708f0e20ee12.bin","digest":"53393030c08b9fa3b6c9c300923769506f1ba882773b5d13bd85708f0e20ee12","bytes":43326505},{"payload":"cartridge-d2f535ec81eb212a549a1905b252ffe0bae7fbfc469f6de94d5b0b1ed3c2e277.bin","digest":"d2f535ec81eb212a549a1905b252ffe0bae7fbfc469f6de94d5b0b1ed3c2e277","bytes":3711665},{"payload":"cartridge-b6fb9aa8991d5d34b53370c7abcede695af71b47bb684f37c23cea63ffb28eed.bin","digest":"b6fb9aa8991d5d34b53370c7abcede695af71b47bb684f37c23cea63ffb28eed","bytes":86015882}],"assets":[{"file":"shell-38f74b5c67ac492485b7.html","digest":"a1cb7aede66ed56e9268a5cc231d04f6fe449881ac6f52dedb10fe44463fac0b","type":"text/html; charset=utf-8"},{"file":"launcher-38f74b5c67ac492485b7.js","digest":"5a0bdc2aeb299a573cba11dde98b91e911ef611b19507b795488f14991f6880b","type":"text/javascript; charset=utf-8"},{"file":"app.webmanifest","digest":"6aee72f7a308c0d877e612b78d9a64026009fa3b820293229e57b4fc9ddeb317","type":"application/manifest+json"},{"file":"icon-192.png","digest":"a18a5e350116cfd9beafd1ec7e23ae65bbc8f0921ef000427ca1717d1660697e","type":"image/png"},{"file":"icon-512.png","digest":"67e2f7f9fe8c2a74a1e50427eded1efcedcdf8ddf2b4b23991e8d9a001ebd90a","type":"image/png"},{"file":"storefront-747e08b7a885dd7baf1e6adc0cb2daa657870471aeb7cbfffdbf65492c0877d4.webp","digest":"747e08b7a885dd7baf1e6adc0cb2daa657870471aeb7cbfffdbf65492c0877d4","type":"image/webp"},{"file":"storefront-4d0f3a3920470586f3a63eceba29898674deac62c01269e877e5e9bd90640743.webp","digest":"4d0f3a3920470586f3a63eceba29898674deac62c01269e877e5e9bd90640743","type":"image/webp"},{"file":"storefront-306a83a305f5f021da86ed322fe16e25cc198fc5cc5aff8d247461fe4449af56.webp","digest":"306a83a305f5f021da86ed322fe16e25cc198fc5cc5aff8d247461fe4449af56","type":"image/webp"},{"file":"storefront-ce8bd1a17e4c7b44f81e07c4edddd827594bca8eab8993c6ec0da324c25c1038.webp","digest":"ce8bd1a17e4c7b44f81e07c4edddd827594bca8eab8993c6ec0da324c25c1038","type":"image/webp"},{"file":"storefront-31587fd5227f5860f8160ddc46a5bd1f2700e5dfb16c5b709eee0ee65408571b.webp","digest":"31587fd5227f5860f8160ddc46a5bd1f2700e5dfb16c5b709eee0ee65408571b","type":"image/webp"},{"file":"storefront-5384131bd2376c857c8ff11468ca6b0778de29fcfc81b7acb661c3fe796c439a.webp","digest":"5384131bd2376c857c8ff11468ca6b0778de29fcfc81b7acb661c3fe796c439a","type":"image/webp"}]};
+const release = {"id":"06d45df4a8ddc86d7c5c","builtAt":1797463505177,"shell":"shell-06d45df4a8ddc86d7c5c.html","payload":"cartridge-e0fd40ba4f962643801d0a724f1d7b03ca4c328bc8590f6725e16618ee40d7ab.bin","bytes":58430487,"digest":"e0fd40ba4f962643801d0a724f1d7b03ca4c328bc8590f6725e16618ee40d7ab","codec":"gzip","parts":[{"payload":"cartridge-53393030c08b9fa3b6c9c300923769506f1ba882773b5d13bd85708f0e20ee12.bin","digest":"53393030c08b9fa3b6c9c300923769506f1ba882773b5d13bd85708f0e20ee12","bytes":43326505},{"payload":"cartridge-d2f535ec81eb212a549a1905b252ffe0bae7fbfc469f6de94d5b0b1ed3c2e277.bin","digest":"d2f535ec81eb212a549a1905b252ffe0bae7fbfc469f6de94d5b0b1ed3c2e277","bytes":3711665},{"payload":"cartridge-b6fb9aa8991d5d34b53370c7abcede695af71b47bb684f37c23cea63ffb28eed.bin","digest":"b6fb9aa8991d5d34b53370c7abcede695af71b47bb684f37c23cea63ffb28eed","bytes":86015882}],"assets":[{"file":"shell-06d45df4a8ddc86d7c5c.html","digest":"02c4d81f5973394a2e08b53d4c04c2c3099f62136b1d480521bf5773b7aa32bc","type":"text/html; charset=utf-8"},{"file":"launcher-06d45df4a8ddc86d7c5c.js","digest":"671ead70abe0f0fd7231f0c3aee23dd66dd3a671da1fcc8132c79b85514f164e","type":"text/javascript; charset=utf-8"},{"file":"app.webmanifest","digest":"6aee72f7a308c0d877e612b78d9a64026009fa3b820293229e57b4fc9ddeb317","type":"application/manifest+json"},{"file":"icon-192.png","digest":"a18a5e350116cfd9beafd1ec7e23ae65bbc8f0921ef000427ca1717d1660697e","type":"image/png"},{"file":"icon-512.png","digest":"67e2f7f9fe8c2a74a1e50427eded1efcedcdf8ddf2b4b23991e8d9a001ebd90a","type":"image/png"},{"file":"storefront-747e08b7a885dd7baf1e6adc0cb2daa657870471aeb7cbfffdbf65492c0877d4.webp","digest":"747e08b7a885dd7baf1e6adc0cb2daa657870471aeb7cbfffdbf65492c0877d4","type":"image/webp"},{"file":"storefront-4d0f3a3920470586f3a63eceba29898674deac62c01269e877e5e9bd90640743.webp","digest":"4d0f3a3920470586f3a63eceba29898674deac62c01269e877e5e9bd90640743","type":"image/webp"},{"file":"storefront-306a83a305f5f021da86ed322fe16e25cc198fc5cc5aff8d247461fe4449af56.webp","digest":"306a83a305f5f021da86ed322fe16e25cc198fc5cc5aff8d247461fe4449af56","type":"image/webp"},{"file":"storefront-ce8bd1a17e4c7b44f81e07c4edddd827594bca8eab8993c6ec0da324c25c1038.webp","digest":"ce8bd1a17e4c7b44f81e07c4edddd827594bca8eab8993c6ec0da324c25c1038","type":"image/webp"},{"file":"storefront-31587fd5227f5860f8160ddc46a5bd1f2700e5dfb16c5b709eee0ee65408571b.webp","digest":"31587fd5227f5860f8160ddc46a5bd1f2700e5dfb16c5b709eee0ee65408571b","type":"image/webp"},{"file":"storefront-5384131bd2376c857c8ff11468ca6b0778de29fcfc81b7acb661c3fe796c439a.webp","digest":"5384131bd2376c857c8ff11468ca6b0778de29fcfc81b7acb661c3fe796c439a","type":"image/webp"}]};
 const base = new URL('./', self.location.href);
 const prefix = 'private-arcade:' + base.pathname + ':release-';
 const cacheName = prefix + release.id;
@@ -51,6 +51,21 @@ async function priorCartridges(cache, id) {
 
 async function getStaticAsset(asset) {
   const url = new URL(asset.file, base);
+  // Reuse public art only when its bytes match the new manifest.
+  // Older launchers still impose a short deadline on the first update.
+  if (/^storefront-[a-f0-9]{64}\.webp$/.test(asset.file)) {
+    try {
+      const previous = await caches.match(url.href);
+      if (previous?.ok) {
+        const bytes = await previous.arrayBuffer();
+        if (await verifyBytes(bytes, asset.digest)) {
+          return [url.href, new Response(bytes, {headers: {
+            'Content-Type':asset.type, 'Referrer-Policy':'no-referrer', 'X-Robots-Tag':'noindex, nofollow, noarchive'
+          }})];
+        }
+      }
+    } catch {} // A missing local copy can always be fetched below.
+  }
   const online = new URL(url);
   online.searchParams.set('arcade-build', release.id);
   const response = await fetch(online, {cache: 'no-store', credentials: 'omit', redirect: 'follow', referrerPolicy: 'no-referrer'});
@@ -107,15 +122,50 @@ self.addEventListener('message',event=>{
   }
 });
 
-// These messages contain only public release/attempt identifiers and verified file counts.
-async function reportInstallProgress(completed,total) {
+// No credentials or saves are included in progress messages.
+async function notifyInstall(detail) {
   try {
     const attempt = new URL(self.location.href).searchParams.get('attempt') || '';
     const clients = await self.clients.matchAll({type:'window', includeUncontrolled:true});
     for (const client of clients) {
-      client.postMessage({type:'arcade-update-progress', id:release.id, attempt, completed, total});
+      client.postMessage({id:release.id, attempt, ...detail});
     }
   } catch {} // A missing listener must never change installation or recovery.
+}
+
+const reportInstallProgress = (completed,total) =>
+  notifyInstall({type:'arcade-update-progress', completed, total});
+
+async function fetchVerifiedPart(url,part) {
+  const response = await fetch(url, {
+    cache:'no-store', credentials:'omit', redirect:'error', referrerPolicy:'no-referrer'
+  });
+  if (!response.ok || !Number.isSafeInteger(part.bytes) || part.bytes <= 0 ||
+      part.bytes > 100*1024*1024 || !/^[a-f0-9]{64}$/.test(part.digest) ||
+      part.payload !== 'cartridge-' + part.digest + '.bin') return null;
+  if (!response.body?.getReader) return verifiedPart(response, part);
+  const reader = response.body.getReader();
+  const bytes = new Uint8Array(part.bytes);
+  let received = 0, lastNotice = -Infinity;
+  try {
+    for (;;) {
+      const {done,value} = await reader.read();
+      if (done) break;
+      if (received + value.byteLength > bytes.length) {
+        await reader.cancel();
+        return null;
+      }
+      if (!value.byteLength) continue;
+      bytes.set(value,received);
+      received += value.byteLength;
+      const now = performance.now();
+      if (now - lastNotice >= 900 || received === part.bytes) {
+        lastNotice = now;
+        await notifyInstall({type:'arcade-update-download',bytes:received,size:part.bytes});
+      }
+    }
+  } finally { reader.releaseLock(); }
+  return received === part.bytes && await verifyBytes(bytes.buffer,part.digest) ? bytes.buffer : null;
 }
 
 async function installRelease() {
@@ -165,9 +215,7 @@ async function installRelease() {
         continue;
       }
       const stored = await caches.match(url);
-      const bytes = await verifiedPart(stored, part) || await verifiedPart(await fetch(url, {
-        cache: 'no-store', credentials: 'omit', redirect: 'error', referrerPolicy:'no-referrer'
-      }), part);
+      const bytes = await verifiedPart(stored, part) || await fetchVerifiedPart(url,part);
       if (!bytes) throw new Error('Cartridge verification failed');
       pending.push({url, bytes});
       await reportInstallProgress(++verifiedCount, required.length);
