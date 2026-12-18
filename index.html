@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#142238">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Uncle Benny’s Arcade">
-<meta name="private-arcade-build" content="f5957a751fc497fa679d">
-<meta name="private-arcade-build-time" content="1797551306710">
+<meta name="private-arcade-build" content="1e96af746c613e77e78c">
+<meta name="private-arcade-build-time" content="1797551456264">
 <link rel="canonical" href="./">
 <link rel="manifest" href="./app.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -901,13 +901,13 @@ body.cabinet-menu-active { background-color: #111215; }
   content:""; position:absolute;left:9%;right:10%;bottom:-1%;height:4%;
   background:radial-gradient(ellipse,#ff781178,transparent 70%); filter:blur(.25cqw);z-index:-1;
 }
-.cab-skin-flight::after {background:radial-gradient(ellipse,#ff37d491,transparent 70%)}
+.cab-skin-flight::after {background:radial-gradient(ellipse,#ff8b3385,transparent 70%)}
 .cab-skin span {position:absolute;inset:0;overflow:hidden;display:block}
 .cab-skin img {
   display:block; position:absolute; margin:0; max-width:none; max-height:none;
   top:0;left:0;width:200%; height:100%;object-fit:fill;
 }
-.cab-skin-flight img {left:-100%}
+.cab-skin-flight img {left:0;width:100%;height:100%}
 #cabinet-room .cabinet-choice.end-bay:focus-visible {outline-offset:.2cqw}
 @media(max-aspect-ratio:9/10) {
   :is(.cabinet-wall,.arcade-room) > .end-bay:is(.cabinet-choice,.arcade-cabinet) {
@@ -939,13 +939,14 @@ body.cabinet-menu-active { background-color: #111215; }
 }
 
 </style>
-<script defer src="./launcher-f5957a751fc497fa679d.js"></script>
+<script defer src="./launcher-1e96af746c613e77e78c.js"></script>
 </head>
 <body class="arcade-exterior-active">
 <div id="arcade-studio-card" aria-hidden="true">
   <img src="./storefront-747e08b7a885dd7baf1e6adc0cb2daa657870471aeb7cbfffdbf65492c0877d4.webp" alt="" width="1126" height="1397" fetchpriority="high">
 </div>
 <template id="end-cabinet"><span class="cab-skin" aria-hidden="true"><span><img src="./storefront-4d0f3a3920470586f3a63eceba29898674deac62c01269e877e5e9bd90640743.webp" alt="" draggable="false" width="1254" height="1254"></span></span></template>
+<template id="frontier-cabinet"><span class="cab-skin cab-skin-flight" aria-hidden="true"><span><img src="./storefront-0a82c1d2d087f064cc42d5b0709b0d840c99078a0f300405421ededbd7b21dbf.webp" alt="" draggable="false" width="600" height="1200"></span></span></template>
 <template id="arcade-room-ui">
   <style>#cabinet-room {
   position: fixed;
@@ -1530,13 +1531,13 @@ body.cabinet-menu-active { background-color: #111215; }
   content:""; position:absolute;left:9%;right:10%;bottom:-1%;height:4%;
   background:radial-gradient(ellipse,#ff781178,transparent 70%); filter:blur(.25cqw);z-index:-1;
 }
-.cab-skin-flight::after {background:radial-gradient(ellipse,#ff37d491,transparent 70%)}
+.cab-skin-flight::after {background:radial-gradient(ellipse,#ff8b3385,transparent 70%)}
 .cab-skin span {position:absolute;inset:0;overflow:hidden;display:block}
 .cab-skin img {
   display:block; position:absolute; margin:0; max-width:none; max-height:none;
   top:0;left:0;width:200%; height:100%;object-fit:fill;
 }
-.cab-skin-flight img {left:-100%}
+.cab-skin-flight img {left:0;width:100%;height:100%}
 #cabinet-room .cabinet-choice.end-bay:focus-visible {outline-offset:.2cqw}
 @media(max-aspect-ratio:9/10) {
   :is(.cabinet-wall,.arcade-room) > .end-bay:is(.cabinet-choice,.arcade-cabinet) {
