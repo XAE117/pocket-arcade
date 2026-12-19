@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#142238">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Uncle Benny’s Arcade">
-<meta name="private-arcade-build" content="ac0ec0106103e964415a">
-<meta name="private-arcade-build-time" content="1797646415609">
+<meta name="private-arcade-build" content="7a0ff35c13410a95c9ce">
+<meta name="private-arcade-build-time" content="1797664949809">
 <link rel="canonical" href="./">
 <link rel="manifest" href="./app.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -907,7 +907,8 @@ body.cabinet-menu-active { background-color: #111215; }
   display:block; position:absolute; margin:0; max-width:none; max-height:none;
   top:0;left:0;width:200%; height:100%;object-fit:fill;
 }
-.cab-skin-flight img {left:0;width:100%;height:100%}
+.cab-skin-expedition::after {background:radial-gradient(ellipse,#60fcee69,transparent 70%)}
+.cab-skin-flight img,.cab-skin-expedition img {left:0;width:100%;height:100%}
 #cabinet-room .cabinet-choice.end-bay:focus-visible {outline-offset:.2cqw}
 @media(max-aspect-ratio:9/10) {
   :is(.cabinet-wall,.arcade-room) > .end-bay:is(.cabinet-choice,.arcade-cabinet) {
@@ -939,7 +940,7 @@ body.cabinet-menu-active { background-color: #111215; }
 }
 
 </style>
-<script defer src="./launcher-ac0ec0106103e964415a.js"></script>
+<script defer src="./launcher-7a0ff35c13410a95c9ce.js"></script>
 </head>
 <body class="arcade-exterior-active">
 <div id="arcade-studio-card" aria-hidden="true">
@@ -947,6 +948,7 @@ body.cabinet-menu-active { background-color: #111215; }
 </div>
 <template id="end-cabinet"><span class="cab-skin" aria-hidden="true"><span><img src="./storefront-4d0f3a3920470586f3a63eceba29898674deac62c01269e877e5e9bd90640743.webp" alt="" draggable="false" width="1254" height="1254"></span></span></template>
 <template id="frontier-cabinet"><span class="cab-skin cab-skin-flight" aria-hidden="true"><span><img src="./storefront-0a82c1d2d087f064cc42d5b0709b0d840c99078a0f300405421ededbd7b21dbf.webp" alt="" draggable="false" width="600" height="1200"></span></span></template>
+<template id="expedition-cabinet"><span class="cab-skin cab-skin-expedition" aria-hidden="true"><span><img src="./storefront-c90925cb906916dce3557705ab7a492ec12feafa6a0184ffcf9bbc8a343783dd.webp" alt="" draggable="false" width="550" height="1238"></span></span></template>
 <template id="arcade-room-ui">
   <style>#cabinet-room {
   position: fixed;
@@ -1537,7 +1539,8 @@ body.cabinet-menu-active { background-color: #111215; }
   display:block; position:absolute; margin:0; max-width:none; max-height:none;
   top:0;left:0;width:200%; height:100%;object-fit:fill;
 }
-.cab-skin-flight img {left:0;width:100%;height:100%}
+.cab-skin-expedition::after {background:radial-gradient(ellipse,#60fcee69,transparent 70%)}
+.cab-skin-flight img,.cab-skin-expedition img {left:0;width:100%;height:100%}
 #cabinet-room .cabinet-choice.end-bay:focus-visible {outline-offset:.2cqw}
 @media(max-aspect-ratio:9/10) {
   :is(.cabinet-wall,.arcade-room) > .end-bay:is(.cabinet-choice,.arcade-cabinet) {
