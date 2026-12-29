@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#142238">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Uncle Benny’s Arcade">
-<meta name="private-arcade-build" content="d250849ece4443b7e94c">
-<meta name="private-arcade-build-time" content="1798581472325">
+<meta name="private-arcade-build" content="2c66726e31c9d55178fe">
+<meta name="private-arcade-build-time" content="1798584770551">
 <link rel="canonical" href="./">
 <link rel="manifest" href="./app.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png?art=19bd6bee94">
@@ -942,8 +942,19 @@ body.cabinet-menu-active { background-color: #111215; }
   .in-construction > .cabinet-work-sign {bottom:calc(100% + .43cqw);font-size:2.68cqw}
 }
 
+#cabinet-room .cabinet-utilities #room-update{
+ display:flex;justify-content:center;align-items:center;gap:6px;width:auto;aspect-ratio:auto;
+ height:clamp(46px,6vmin,60px);border-radius:40px;padding:0 clamp(11px,1.5vw,20px);
+ font:800 clamp(13px,1.7vmin,18px)/1 system-ui,sans-serif;letter-spacing:.04em
+}
+#cabinet-room .cabinet-utilities #room-update.available{
+ color:#fffbe0;border-color:#ffe08e;background:#6b3008;
+ box-shadow:0 0 6px #fff5a6,0 0 22px #ff9b26,inset 0 0 13px #ff991d99
+}
+#room-update.available:after{content:'';width:8px;height:8px;border-radius:50%;background:#ffe790;box-shadow:0 0 6px #ffd047}
+
 </style>
-<script defer src="./launcher-d250849ece4443b7e94c.js"></script>
+<script defer src="./launcher-2c66726e31c9d55178fe.js"></script>
 </head>
 <body class="arcade-exterior-active">
 <div id="arcade-studio-card" aria-hidden="true">
@@ -1576,6 +1587,17 @@ body.cabinet-menu-active { background-color: #111215; }
   }
   .in-construction > .cabinet-work-sign {bottom:calc(100% + .43cqw);font-size:2.68cqw}
 }
+
+#cabinet-room .cabinet-utilities #room-update{
+ display:flex;justify-content:center;align-items:center;gap:6px;width:auto;aspect-ratio:auto;
+ height:clamp(46px,6vmin,60px);border-radius:40px;padding:0 clamp(11px,1.5vw,20px);
+ font:800 clamp(13px,1.7vmin,18px)/1 system-ui,sans-serif;letter-spacing:.04em
+}
+#cabinet-room .cabinet-utilities #room-update.available{
+ color:#fffbe0;border-color:#ffe08e;background:#6b3008;
+ box-shadow:0 0 6px #fff5a6,0 0 22px #ff9b26,inset 0 0 13px #ff991d99
+}
+#room-update.available:after{content:'';width:8px;height:8px;border-radius:50%;background:#ffe790;box-shadow:0 0 6px #ffd047}
 </style>
   <template id="flight-menu-theme"><style>/* Cabinet-only controls for the embedded flight game. Keep its amber hangar. */
 #report {width:min(92vw,690px);background:linear-gradient(120deg,#33251cf7,#130f12f7);border:1px solid #cf9964;border-radius:13px;box-shadow:0 12px 42px #0009;padding:clamp(12px,3vmin,26px)}
@@ -1624,6 +1646,7 @@ body:not([data-phase=parked]) #flight-arcade-back,body:has(#overlay:not([hidden]
       <button class="cabinet-choice" type="button" data-cabinet="sirocco" aria-label="Space Cowboy"></button>
     </div>
     <nav class="cabinet-utilities" aria-label="Arcade options">
+      <button type="button" id="room-update"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg>Update</button>
       <button type="button" data-room-utility="options" aria-label="Settings" title="Settings"><svg width="30" height="30" aria-hidden="true"><use href="#mark-options"/></svg></button>
       <button type="button" data-room-utility="help" aria-label="How to play" title="How to play"><span aria-hidden="true">?</span></button>
     </nav>
